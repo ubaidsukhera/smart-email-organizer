@@ -28,6 +28,8 @@ smart-email-organizer/
       styles/style.css    copied from the prototype, unchanged
       fonts/              beside styles/, so the font paths in style.css still work
       constants.js        categories, statuses and other shared values
+      dates.js            today, relative times (the fixed mock date lives here)
+      toast.js            toast('message') from any file
       mock-data.js        used until the API is ready
   server/                 Express API
     index.js              app setup, sessions, routes, serves client/dist in production
