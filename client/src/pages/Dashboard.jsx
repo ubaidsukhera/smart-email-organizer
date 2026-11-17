@@ -1,3 +1,9 @@
+import { Shell } from '../components/Shell.jsx'
+
 export function Dashboard() {
-  return <h1>Opportunities</h1>
+  return (
+    <Shell page="dashboard">
+      <h1>Opportunities</h1>
+    </Shell>
+  )
 }

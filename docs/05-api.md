@@ -134,6 +134,7 @@ Changing `category` also saves a sender rule for that sender's domain, so later 
     { "name": "SQL", "count": 24, "onCv": true },
     { "name": "Figma", "count": 12, "onCv": false }
   ],
+  "emails": 24,
   "coverage": 0.62,
   "gaps": [
     { "name": "Figma", "count": 12, "resource": { "name": "Figma Learn", "url": "https://help.figma.com/hc/en-us/categories/360002051613" } }
@@ -141,7 +142,7 @@ Changing `category` also saves a sender rule for that sender's domain, so later 
 }
 ```
 
-`coverage` is the share of the top requested skills that appear on the CV. Without a CV, `onCv` is false everywhere and `coverage` is `null`.
+`emails` is how many opportunity emails the counts are based on. `coverage` is the share of the top requested skills that appear on the CV. A gap's `resource` is `null` when we have no resource for that skill, and the page then suggests learning it through projects and societies. Without a CV, `onCv` is false everywhere and `coverage` is `null`.
 
 ## CV
 

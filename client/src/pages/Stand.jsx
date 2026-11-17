@@ -1,3 +1,9 @@
+import { Shell } from '../components/Shell.jsx'
+
 export function Stand() {
-  return <h1>Where you stand</h1>
+  return (
+    <Shell page="stand">
+      <h1>Where you stand</h1>
+    </Shell>
+  )
 }
