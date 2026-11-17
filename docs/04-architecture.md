@@ -1,0 +1,153 @@
+# Architecture
+
+This is the current plan. Adjust it when the code shows a better way, and update this page in the same commit.
+
+## Stack
+
+| Part | Tool |
+|---|---|
+| Frontend | React with Vite, React Router |
+| Backend | Node.js with Express |
+| Database | MongoDB Atlas (free tier) with Mongoose |
+| Google | `googleapis` package for sign-in and the Gmail API |
+| Sessions | `express-session` with `connect-mongo` |
+| Text work | `chrono-node` for dates, `pdf-parse` for CV text, `multer` for uploads, our own skill list |
+| Hosting | One Render free web service |
+
+## Folder layout
+
+```
+smart-email-organizer/
+  client/                 React app (Vite)
+    src/
+      main.jsx            entry, router
+      App.jsx             routes
+      api.js              all fetch calls in one place
+      pages/              Landing, Connect, Sync, Dashboard, Detail, Stand, Tracker, Profile, Settings
+      components/         Shell, OppRow, Bars, Toast
+      styles/style.css    copied from the prototype
+      mock-data.js        used until the API is ready
+    public/fonts/
+  server/                 Express API
+    index.js              app setup, sessions, routes, serves client/dist in production
+    routes/               auth.js, opportunities.js, stand.js, cv.js, account.js
+    models/               User.js, Opportunity.js, Cv.js, SenderRule.js
+    lib/
+      google.js           OAuth client and Gmail calls
+      crypto.js           encrypt and decrypt refresh tokens
+      sort.js             keyword and sender rules
+      extract.js          deadline, organisation, apply link, skills
+      skills.js           the skill list and learning resources
+    .env.example          names of the variables, no values
+  docs/                   these files
+  frontend-prototype/     the finished HTML prototype, kept as a reference until the port is done
+```
+
+## How the parts talk
+
+In development, Vite runs the React app and forwards `/api` and `/auth` requests to Express (set `server.proxy` in `vite.config.js`). The browser sees one address, so session cookies work without CORS setup.
+
+In production, `npm run build` creates `client/dist`, and Express serves those files. Pages and API share one web address on Render.
+
+## Sign-in flow
+
+1. The Connect page links to `GET /auth/google`.
+2. The server redirects to Google asking for `openid email profile` and `gmail.readonly`, with `access_type=offline` so Google returns a refresh token.
+3. Google sends the user back to `GET /auth/google/callback` with a code.
+4. The server swaps the code for tokens, encrypts the refresh token, saves or updates the User, starts a session, and redirects to `/sync`.
+
+The browser only ever holds a session cookie. Tokens stay on the server.
+
+## Sync flow
+
+1. `POST /api/sync` loads the user's refresh token and asks Gmail for message IDs matching the search query. The first sync covers 6 months; later syncs start from `lastSyncAt`.
+2. For each new message ID, the server fetches the message, reads the sender, subject, date and text body.
+3. `sort.js` picks a type. A saved sender rule wins; otherwise keyword rules decide.
+4. `extract.js` pulls the deadline, organisation, apply link and skills.
+5. The server saves an Opportunity with these fields and a snippet of about 200 characters, then throws the full text away.
+6. `lastSyncAt` is updated.
+
+A starting search query, to tune against the labelled set:
+
+```
+newer_than:6m (internship OR intern OR job OR hiring OR scholarship OR fellowship OR event OR workshop OR "apply by" OR deadline)
+```
+
+Fetch messages in small batches so the first sync stays near two minutes without hitting Gmail rate limits.
+
+## Data models
+
+```js
+User {
+  googleId: String, unique
+  email: String
+  name: String
+  encryptedRefreshToken: String
+  lastSyncAt: Date
+  createdAt: Date
+}
+
+Opportunity {
+  userId: ObjectId -> User, indexed
+  gmailId: String          // unique together with userId, stops duplicates
+  from: String
+  fromDomain: String
+  subject: String
+  snippet: String          // short, never the full email
+  receivedAt: Date
+  category: 'internship' | 'job' | 'scholarship' | 'event' | 'other'
+  categorySource: 'rule' | 'user'
+  deadline: Date | null
+  organisation: String | null
+  applyLink: String | null
+  skills: [String]
+  status: 'none' | 'saved' | 'applied' | 'interview' | 'rejected'
+  archived: Boolean
+}
+
+Cv {
+  userId: ObjectId -> User, unique
+  fileName: String
+  text: String             // extracted text, the PDF itself is not kept
+  skills: [String]
+  uploadedAt: Date
+}
+
+SenderRule {
+  userId: ObjectId -> User
+  fromDomain: String       // unique together with userId
+  category: String
+}
+```
+
+Every query filters by the signed-in user's `userId`. No route returns data for another user.
+
+## Security rules
+
+- Gmail scope is `gmail.readonly` and nothing more.
+- Refresh tokens are encrypted with Node's `crypto` (AES-256-GCM) using `TOKEN_KEY` before they reach the database.
+- Session cookies are `httpOnly`, `sameSite: 'lax'`, and `secure` in production.
+- Secrets live in environment variables, never in code or in git.
+- Store extracted fields and a short snippet only, never full email bodies or attachments.
+- Delete account removes the User, Opportunities, Cv, SenderRules and the session, and revokes the Google token.
+- Real email data, including the labelled test set, stays out of the repo.
+
+## Environment variables
+
+| Name | What it is |
+|---|---|
+| `MONGODB_URI` | Atlas connection string |
+| `GOOGLE_CLIENT_ID` | From Google Cloud, OAuth client |
+| `GOOGLE_CLIENT_SECRET` | From Google Cloud, OAuth client |
+| `GOOGLE_REDIRECT_URI` | `http://localhost:3000/auth/google/callback` locally, the Render URL in production |
+| `SESSION_SECRET` | A long random string |
+| `TOKEN_KEY` | 32 random bytes as hex, for token encryption |
+| `NODE_ENV` | `production` on Render |
+
+## Google Cloud setup
+
+The OAuth app stays in Testing mode. That allows up to 100 test users, each added by email. Users see an "unverified app" screen and need to sign in again about once a week, because Google expires refresh tokens for apps in Testing after 7 days. The app should handle an expired token by sending the user back to sign in, without showing an error page.
+
+## Render notes
+
+The free web service sleeps after 15 minutes without traffic and takes about a minute to wake. Keep the first page light so the wait is the only delay.

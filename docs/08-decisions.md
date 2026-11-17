@@ -1,0 +1,41 @@
+# Decisions
+
+Choices already made, with the reason for each. Add new ones at the bottom with the date. If a decision is reversed, leave the old entry and add a new one that says so.
+
+## Product
+
+**Read-only Gmail access.** The app only needs to read. Asking for less makes students more willing to try it and limits the damage if something goes wrong.
+
+**Store fields and a snippet, never full emails.** Everything the app shows can come from the extracted fields. Keeping less data means less to protect and less to delete.
+
+**Rules before models for sorting.** Keyword and sender rules are free, fast and easy to explain. A small free model is only tried if rules miss the 75% target.
+
+**Location detection dropped.** Opportunity emails state locations inconsistently, and it was not needed for any core feature.
+
+**An access page before Google sign-in.** Students see what the app reads and what it never does before they reach Google's screen.
+
+## Interface
+
+**Coastal Vibes palette.** Picked from coolors.co for a calm, trustworthy feel. Blue carries the interface; the warm accent is kept for close deadlines so it stays meaningful.
+
+**Rows, not cards.** An inbox-style list is faster to scan and fits more on screen. Students already know how to read it.
+
+**Fraunces for the wordmark only.** It gives the name some character without making the app feel decorative. Everything else uses IBM Plex.
+
+**Closing soon as a line, not a panel.** It sits at the top of the dashboard, so it needs no extra space or extra cards.
+
+**One deadline chart.** The by-type chart was dropped because it repeated what the type tabs already show.
+
+## Technical
+
+**MERN stack.** One language across the frontend and backend, so both of us can work on either side. Text processing in JavaScript is good enough for rules, which is where sorting starts.
+
+**Express serves the built React app.** Pages and API share one address, so session cookies work without cross-site setup.
+
+**Render free web service.** It runs a normal server that stays up during a long first sync. The trade-off is a wake-up delay of about a minute after 15 idle minutes.
+
+**MongoDB Atlas free tier.** Free with no card needed, and it fits the Mongoose models.
+
+**Zero cost.** Free tiers only and no paid APIs, so the app can run as long as we need it without a bill.
+
+**Google Testing mode.** Verification for Gmail scopes takes a security review we do not need for up to 100 users. The cost is an "unverified app" screen and a weekly re-sign-in.
