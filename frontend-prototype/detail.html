@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opportunity · Opportune</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+<aside class="side"></aside>
+<main>
+<a class="back" href="dashboard.html">Back to opportunities</a>
+<div class="split">
+  <div class="stack">
+    <div>
+      <h1 id="title"></h1>
+      <p class="muted" id="org"></p>
+      <button class="btn" id="apply">Apply on their site</button>
+      <button class="btn ghost" id="orig">Open the original email</button>
+    </div>
+    <div class="box"><h2>From the email</h2><p class="quote" id="snippet"></p><p class="muted" style="font-size:13px;margin:0">We keep this short snippet only, never the full email.</p></div>
+    <div class="box"><h2>Skills it asks for</h2><div id="skills"></div></div>
+  </div>
+  <div class="stack">
+    <div class="box"><dl id="facts"></dl></div>
+    <div class="box">
+      <label class="f" for="status">Your status</label>
+      <select id="status" style="width:100%"><option value="none">Not tracking</option><option value="saved">Saved</option><option value="applied">Applied</option><option value="interview">Interview</option><option value="rejected">Rejected</option></select>
+      <label class="f" for="cat" style="margin-top:14px">Sorted wrongly? Change the type</label>
+      <select id="cat" style="width:100%"><option value="internship">Internship</option><option value="job">Job</option><option value="scholarship">Scholarship</option><option value="event">Event</option><option value="other">Other</option></select>
+    </div>
+  </div>
+</div>
+</main>
+</div>
+<script src="js/mock-data.js"></script>
+<script src="js/app.js"></script>
+<script>detail();</script>
+</body>
+</html>

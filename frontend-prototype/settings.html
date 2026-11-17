@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Opportune</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+<aside class="side"></aside>
+<main>
+<div class="head"><div><h1>Settings</h1></div></div>
+<div class="stack" style="max-width:680px">
+  <div class="box"><h2>Connected account</h2><p style="margin:0">zara.ahmed@gmail.com<br><span class="muted">Read-only Gmail access. Last synced 2 min ago. Reads mail from the last 6 months.</span></p></div>
+  <div class="box"><h2>What we keep</h2>
+    <dl><dt>We keep</dt><dd>Sender, subject, date and a short snippet of each opportunity email, the deadline, organisation and link we find, and your CV.</dd>
+    <dt>We never</dt><dd>Keep full emails, send mail, show your data to anyone else, or pass your mail to outside AI services.</dd></dl></div>
+  <div class="box"><h2>Delete everything</h2><p class="muted">Disconnects Google and removes your opportunities, tracker and CV. This cannot be undone.</p>
+    <button class="btn danger" id="del">Delete everything</button></div>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box"><h2 id="mt">Delete everything?</h2><p>Your Google connection, opportunities, tracker and CV will be removed for good.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="cancel">Cancel</button><button class="btn danger" id="confirm">Delete</button></div></div>
+</div>
+</main>
+</div>
+<script src="js/mock-data.js"></script>
+<script src="js/app.js"></script>
+<script>settings();</script>
+</body>
+</html>
