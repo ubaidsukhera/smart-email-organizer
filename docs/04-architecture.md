@@ -26,6 +26,7 @@ smart-email-organizer/
       pages/              Landing, Connect, Sync, Dashboard, Detail, Stand, Tracker, Profile, Settings
       components/         Shell, OppRow, Bars, Toast
       styles/style.css    copied from the prototype
+      constants.js        categories, statuses and other shared values
       mock-data.js        used until the API is ready
     public/fonts/
   server/                 Express API
@@ -38,6 +39,7 @@ smart-email-organizer/
       sort.js             keyword and sender rules
       extract.js          deadline, organisation, apply link, skills
       skills.js           the skill list and learning resources
+      constants.js        categories, statuses, closing-soon and sync windows
     .env.example          names of the variables, no values
   docs/                   these files
   frontend-prototype/     the finished HTML prototype, kept as a reference until the port is done

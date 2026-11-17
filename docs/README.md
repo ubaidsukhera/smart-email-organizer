@@ -12,6 +12,8 @@ These files describe what Opportune is, what it should do, and the current plan 
 | [06-roadmap.md](06-roadmap.md) | The build in phases, with checks for each phase | You are deciding what to do next |
 | [07-conventions.md](07-conventions.md) | How we write code, name things, commit and keep these docs current | Before your first commit |
 | [08-decisions.md](08-decisions.md) | Choices already made and why | You want to change something that seems odd |
+| [09-code-standards.md](09-code-standards.md) | How the code itself is written, with examples | Before writing or reviewing code |
+| [10-progress-tracker.md](10-progress-tracker.md) | What is done, in progress and next | Start and end of every session |
 
 ## How to treat these docs
 

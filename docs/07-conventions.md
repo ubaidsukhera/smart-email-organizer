@@ -2,6 +2,8 @@
 
 ## Code
 
+The detailed rules are in [09-code-standards.md](09-code-standards.md). The short version:
+
 - Write the shortest code that works and is easy to read. Every line should be one its author can explain.
 - One job per file. If a file passes about 150 lines, see if it splits naturally.
 - Comments explain why, not what.

@@ -39,3 +39,7 @@ Choices already made, with the reason for each. Add new ones at the bottom with 
 **Zero cost.** Free tiers only and no paid APIs, so the app can run as long as we need it without a bill.
 
 **Google Testing mode.** Verification for Gmail scopes takes a security review we do not need for up to 100 users. The cost is an "unverified app" screen and a weekly re-sign-in.
+
+**Plain JavaScript, no TypeScript (2026-11-17).** Fewer files and less syntax, and everything in the code can be explained line by line. Standards are in [09-code-standards.md](09-code-standards.md).
+
+**Progress tracker kept in the repo (2026-11-17).** One file shows what is done and what is next, so either of us can pick up work without asking. It is updated in the same commit as the work.
