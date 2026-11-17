@@ -43,3 +43,17 @@ Choices already made, with the reason for each. Add new ones at the bottom with 
 **Plain JavaScript, no TypeScript (2026-11-17).** Fewer files and less syntax, and everything in the code can be explained line by line. Standards are in [09-code-standards.md](09-code-standards.md).
 
 **Progress tracker kept in the repo (2026-11-17).** One file shows what is done and what is next, so either of us can pick up work without asking. It is updated in the same commit as the work.
+
+**Checkpoints, not owners (2026-11-17).** The build is cut into checkpoints that one person can finish in one sitting. Either of us takes the next one, logs it in the tracker, and the other continues from there. This keeps the work even and means both of us have touched, and can explain, every part. See [11-workflow.md](11-workflow.md).
+
+**Load the list once and filter in the browser (2026-11-17).** The prototype does this, so tab counts, For you and the deadline chart come from one list. A student has a few hundred opportunities at most. The server query parameters stay optional.
+
+**No stored `archived` flag (2026-11-17).** An opportunity is open until its deadline passes, which can be worked out from `deadline`.
+
+**Sync progress by polling (2026-11-17).** The sync runs in one request while the Sync page reads `GET /api/sync/status` every 2 seconds. It shows real steps without a second server process.
+
+**Local sign-in goes through the Vite port (2026-11-17).** The redirect URI is `http://localhost:5173/auth/google/callback`, so the browser stays on one address and lands on the React app after sign-in.
+
+**Profile "What you are looking for" box left out for now (2026-11-17).** Nothing in the data model or the matching uses it, and a control that does nothing is worse than none. It can come back if it gets a real effect.
+
+**Inline styles become classes (2026-11-17).** The prototype's inline styles are replaced by small classes at the end of `style.css`. The look is unchanged.

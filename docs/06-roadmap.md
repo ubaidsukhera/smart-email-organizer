@@ -2,7 +2,7 @@
 
 A path from the prototype to a working app. Phases are in a sensible order, but treat this as the current plan, not a contract. If something turns out easier, harder or unnecessary, change the plan, write down why in [08-decisions.md](08-decisions.md), and carry on. Each phase ends with the app in a working state, so work can pause at any phase boundary.
 
-Phases 1 and 2 can run side by side: one person on the React port, one on the server.
+The phases are cut into checkpoints in [10-progress-tracker.md](10-progress-tracker.md), which is what we actually work from. Each checkpoint is done by one person in one sitting, and either of us can take the next one.
 
 ## Phase 0: setup
 
@@ -48,7 +48,7 @@ Watch out: Google only returns a refresh token on the first consent. Use `prompt
 
 Done when: a real inbox produces a real list on the dashboard, and a second sync adds nothing new.
 
-Decide then: whether the sync should run in one request or report progress in steps, based on how long it really takes.
+Progress is reported through `GET /api/sync/status`, which the Sync page polls (see [08-decisions.md](08-decisions.md)).
 
 ## Phase 5: sorting
 

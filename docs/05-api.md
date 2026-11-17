@@ -49,9 +49,19 @@ Fetches new mail and stores opportunities. The first call covers 6 months.
 
 If the Google token has expired it returns `401 { "error": "Google sign-in expired" }`, and the app sends the user to `/connect`.
 
+### `GET /api/sync/status`
+
+Read by the Sync page every 2 seconds while a sync runs.
+
+```json
+{ "stage": "sorting", "found": 312, "stored": 312, "sorted": 120, "done": false }
+```
+
 ## Opportunities
 
 ### `GET /api/opportunities`
+
+Returns every open opportunity. The React app loads the list once and filters, searches and sorts it in the browser, as the prototype does, so the tab counts, the For you ranking and the deadline chart come from one list. The query parameters below are optional and can be left unused.
 
 Query parameters, all optional:
 
@@ -59,7 +69,7 @@ Query parameters, all optional:
 |---|---|---|
 | `type` | `internship`, `job`, `scholarship`, `event`, `other` | all |
 | `q` | search text, matched against subject, organisation and sender | none |
-| `sort` | `deadline`, `received`, `match` | `deadline` |
+| `sort` | `deadline`, `received` | `deadline` |
 | `status` | `none`, `saved`, `applied`, `interview`, `rejected` | all |
 
 ```json
@@ -73,14 +83,13 @@ Query parameters, all optional:
       "deadline": "2026-11-12T00:00:00.000Z",
       "receivedAt": "2026-10-30T07:40:00.000Z",
       "status": "saved",
-      "matchedSkills": ["SQL", "Python"]
+      "skills": ["SQL", "Python", "Excel"]
     }
-  ],
-  "closingSoon": 3
+  ]
 }
 ```
 
-`closingSoon` counts open items with a deadline in the next 7 days.
+The client works out closing soon (a deadline within 7 days) and the skills matched with the CV from this list and `GET /api/cv`.
 
 ### `GET /api/opportunities/:id`
 
@@ -94,7 +103,7 @@ Query parameters, all optional:
   "categorySource": "rule",
   "deadline": "2026-11-12T00:00:00.000Z",
   "applyLink": "https://kohsar.example/apply",
-  "gmailLink": "https://mail.google.com/mail/u/0/#all/18c2f0a1b2c3d4e5",
+  "gmailLink": "https://mail.google.com/mail/?authuser=student%40example.com#all/18c2f0a1b2c3d4e5",
   "snippet": "We are looking for a data analyst intern to join our team for eight weeks...",
   "skills": ["SQL", "Python", "Excel"],
   "status": "saved"

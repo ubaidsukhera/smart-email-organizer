@@ -1,93 +1,100 @@
 # Progress tracker
 
-Update this file in every commit that finishes something. Anyone opening the repo should see what is done, what is in progress and what comes next without asking. Phases match [06-roadmap.md](06-roadmap.md); each line is a task that can be checked on its own.
+The build is split into checkpoints. Each one is small enough for one person to finish in one sitting, and either of us can take any of them. They are in the order they should be done, because later ones depend on earlier ones. How we hand work over is in [11-workflow.md](11-workflow.md).
+
+Tick a checkpoint only when its "done when" line is true, and add a line to the handoff log in the same pull request.
 
 ## Current status
 
-**Phase:** 0, setup
-**Last completed:** docs, code standards, progress tracker and `.gitignore`
-**Next:** Google Cloud and Atlas setup (phase 0), then the React port (phase 1) and the server skeleton (phase 2) side by side
+**Last completed:** project docs, code standards, tracker, repo files (before CP-01)
+**Next:** CP-01
 
-## Progress
+## Checkpoints
 
-### Before phase 0
+### Stage 0: setup
 
-- [x] Frontend prototype (9 pages)
-- [x] Project docs
-- [x] Code standards and progress tracker
-- [x] `.gitignore`
+- [ ] **CP-01 Branches and GitHub.** Both working branches match `main`. Create the labels, one milestone per stage, a project board, and one issue per checkpoint. Turn on a rule that `main` needs a pull request, if GitHub allows it. *Done when:* the board lists every checkpoint.
+- [ ] **CP-02 Google Cloud.** Project, Gmail API enabled, consent screen in Testing mode with test users, and an OAuth client whose redirect URIs are `http://localhost:5173/auth/google/callback` (later also the live one). *Done when:* the client ID and secret are in your own `server/.env`, and nothing secret is committed.
+- [ ] **CP-03 MongoDB Atlas.** Free cluster, a database user, network access open to all addresses (Render has no fixed address). *Done when:* both of us can connect with Compass or `mongosh`.
 
-### Phase 0: setup
+### Stage 1: React port on mock data (phase 1)
 
-- [ ] Google Cloud project, Gmail API enabled, OAuth consent screen in Testing mode, test users added
-- [ ] MongoDB Atlas free cluster and database user
-- [ ] Both of us can reach Atlas and see the OAuth client
+- [ ] **CP-04 Client scaffold.** `client/` with Vite, React and React Router. `vite.config.js` forwards `/api` and `/auth` to port 3000. Copy `style.css` and the fonts unchanged, add `constants.js`, and set up a route for each of the 9 pages with a placeholder. *Done when:* `npm run dev` opens every route.
+- [ ] **CP-05 Shell, Toast and mock API.** `Shell`, `Toast`, and `api.js` returning data from `mock-data.js` in the shapes of [05-api.md](05-api.md). *Done when:* the sidebar shows on a page and a toast can be triggered from it.
+- [ ] **CP-06 OppRow and Bars.** *Done when:* both render sample data and look like the prototype.
+- [ ] **CP-07 Dashboard.** Tabs including For you, search, sort, closing soon line, deadlines chart. Filtering happens in the browser, as in the prototype. *Done when:* it matches the prototype side by side.
+- [ ] **CP-08 Detail page.** Facts, skills, status and type controls, apply and original-email buttons. *Done when:* it matches the prototype and the toasts appear.
+- [ ] **CP-09 Tracker page.** *Done when:* a status change moves the item between columns.
+- [ ] **CP-10 Where you stand page.** Month filter, skill bars, coverage line, gaps. *Done when:* it matches the prototype.
+- [ ] **CP-11 Profile page.** CV upload control and editable skills. The "What you are looking for" box is left out (see [08-decisions.md](08-decisions.md)). *Done when:* adding and removing a skill updates the page.
+- [ ] **CP-12 Settings page.** Delete confirmation dialog. *Done when:* cancel and confirm both behave as in the prototype.
+- [ ] **CP-13 Landing, Connect and Sync pages.** *Done when:* the flow from landing to dashboard works on mock data.
+- [ ] **CP-14 Port check.** Compare every page with the prototype at desktop and phone width, and turn the prototype's inline styles into classes added at the end of `style.css`. *Done when:* no visible difference remains.
 
-### Phase 1: React port on mock data
+### Stage 2: server skeleton (phase 2)
 
-- [ ] `client/` created with Vite and React Router; `style.css` and fonts copied unchanged
-- [ ] Shell, OppRow, Bars, Toast
-- [ ] Dashboard
-- [ ] Detail
-- [ ] Tracker
-- [ ] Where you stand
-- [ ] Profile
-- [ ] Settings
-- [ ] Landing, Connect, Sync
-- [ ] Every page checked side by side with the prototype, at desktop and phone width
+- [ ] **CP-15 Server scaffold.** `server/` with Express, Mongoose connected to Atlas, `index.js`, `.env.example` (names only), and `npm run dev` using `node --watch --env-file=.env`. *Done when:* the server starts and connects.
+- [ ] **CP-16 Models.** User, Opportunity, Cv and SenderRule as in [04-architecture.md](04-architecture.md), with their unique indexes. *Done when:* a test script saves a document and a duplicate `userId` + `gmailId` is rejected.
+- [ ] **CP-17 Sessions and sign-in check.** `express-session` with `connect-mongo`, a `requireAuth` check, and `GET /api/me` returning 401 when signed out. The client handles the 401 cleanly. *Done when:* a signed-out visit to `/dashboard` goes to the landing page without an error.
 
-### Phase 2: server skeleton and models
+### Stage 3: Google sign-in (phase 3)
 
-- [ ] `server/` with Express and Mongoose connected
-- [ ] User, Opportunity, Cv and SenderRule models
-- [ ] Sessions with `connect-mongo`
-- [ ] Vite proxy for `/api` and `/auth`
-- [ ] `GET /api/me` returns 401 when signed out and the client handles it
+- [ ] **CP-18 Token encryption.** `crypto.js` with AES-256-GCM. *Done when:* a round trip returns the original text and a wrong key fails.
+- [ ] **CP-19 Google sign-in.** `google.js`, `/auth/google` with `prompt=consent` while developing, the callback, user save, session start, cancel handling, logout. *Done when:* a test user signs in, appears in Atlas with an encrypted token, lands on `/sync`, and only `gmail.readonly` was requested.
+- [ ] **CP-20 Real user in the client.** The Connect button goes to `/auth/google`, the Shell shows the real name and last sync time, logout works. *Done when:* sign in and sign out work from the browser.
 
-### Phase 3: Google sign-in (FR-1)
+### Stage 4: fetch and store mail (phase 4)
 
-- [ ] `/auth/google` and callback
-- [ ] Refresh token encryption
-- [ ] Logout and real `GET /api/me`
+- [ ] **CP-21 Gmail fetch.** List message IDs with the search query, then fetch messages in small batches. *Done when:* a script prints the count for your own inbox and logs no email text.
+- [ ] **CP-22 Sync route.** `POST /api/sync` stores sender, subject, date and a snippet of about 200 characters, skips duplicates, updates `lastSyncAt`, and returns 401 "Google sign-in expired" on an expired token. *Done when:* the first sync stores mail and a second adds nothing.
+- [ ] **CP-23 Dev reset.** A development-only way to clear your own opportunities and `lastSyncAt`, so the next sync re-reads 6 months. Needed because only snippets are stored. *Done when:* reset then sync gives the same list again.
+- [ ] **CP-24 Sync progress.** The user record holds the current stage and counts, `GET /api/sync/status` returns them, and the Sync page polls every 2 seconds. *Done when:* the Sync page shows real steps.
+- [ ] **CP-25 Real list.** `GET /api/opportunities` returns all open items and `GET /api/opportunities/:id` returns one. The client uses them in place of the mock data. *Done when:* a real inbox shows on the dashboard and detail page.
+- [ ] **CP-26 Labelled set.** A local script exports subject and sender of stored mail, and we label 100 emails by hand. *Done when:* `local/labelled.csv` has 100 rows and `git status` shows nothing from `local/`.
 
-### Phase 4: fetch and store mail (FR-2)
+### Stage 5: sorting (phase 5)
 
-- [ ] `POST /api/sync` with batched fetches and no duplicates
-- [ ] Sync and Dashboard pages on the real API
-- [ ] Second sync adds nothing new
+- [ ] **CP-27 Sorting rules.** `sort.js` with keyword rules and a sender-rule check, run during sync. *Done when:* every stored opportunity has a category.
+- [ ] **CP-28 Sorting score.** A local script scores the rules against the labelled set, and we tune until it passes. *Done when:* the script reports at least 75% correct.
 
-### Phase 5: sorting (FR-3)
+### Stage 6: extraction (phase 6)
 
-- [ ] 100 emails labelled by hand in `local/`
-- [ ] Keyword and sender rules in `sort.js`
-- [ ] Scoring script at 75% or better
+- [ ] **CP-29 Deadlines.** `extract.js` finds the deadline with `chrono-node` near words like "deadline" and "apply by". *Done when:* at least 60% right on labelled emails that state one.
+- [ ] **CP-30 Organisation and links.** Organisation from the sender, apply link from the first link near "apply" or "register", and the Gmail link built with `authuser`. *Done when:* the detail page shows them and the original email opens.
+- [ ] **CP-31 Skills.** `skills.js` with the skill list and one free resource each, and skills saved on every opportunity. *Done when:* a spot check of 10 emails finds sensible skills.
 
-### Phase 6: extraction (FR-4)
+### Stage 7: Where you stand and CV (phase 7)
 
-- [ ] Deadline, organisation, apply link and skills
-- [ ] Detail page on the real API
-- [ ] Deadlines right in 60% or more of labelled emails that state one
+- [ ] **CP-32 Monthly counts.** `GET /api/stand` returns skill counts per month, and the page uses it. *Done when:* counts match a hand count on 20 emails.
+- [ ] **CP-33 CV upload.** `POST /api/cv` with `multer` and `pdf-parse`, skills found from the text, and `GET /api/cv`. *Done when:* a PDF upload shows its skills on the Profile page.
+- [ ] **CP-34 Edit CV skills.** `PUT /api/cv/skills` and the Profile page wired to it. *Done when:* edits persist after a reload.
+- [ ] **CP-35 Coverage and gaps.** Coverage share and gap list with a resource each in `/api/stand`. *Done when:* the page shows a coverage figure and every gap has a named free resource.
+- [ ] **CP-36 For you.** The For you tab and rows use the real CV skills. *Done when:* changing a CV skill changes the For you order.
 
-### Phase 7: Where you stand and CV (FR-6, FR-9, FR-10, FR-11)
+### Stage 8: tracker, corrections and delete (phase 8)
 
-- [ ] `GET /api/stand` with monthly counts
-- [ ] CV upload and skill editing
-- [ ] Coverage, gaps and resources
-- [ ] Best-match sort
-- [ ] Counts match a hand count on 20 emails
+- [ ] **CP-37 Status.** `PATCH /api/opportunities/:id` for status, Detail and Tracker wired, with toasts. *Done when:* a status change survives a reload and appears on the tracker.
+- [ ] **CP-38 Category correction.** `PATCH` with a category saves a sender rule, and sync uses it. *Done when:* a corrected sender's next email gets the corrected type.
+- [ ] **CP-39 Dashboard check.** Search, type tabs, sort and closing soon work together on real data, with empty and error states. *Done when:* all four work together.
+- [ ] **CP-40 Delete everything.** `DELETE /api/account` removes the user, opportunities, CV, rules and session, and revokes the Google token. *Done when:* Atlas holds nothing for that user.
+- [ ] **CP-41 Expired Google token.** A 401 from Google sends the user to `/connect` with a plain message. *Done when:* revoking access in the Google account, then pressing Refresh, behaves as described.
 
-### Phase 8: tracker, corrections and delete (FR-5, FR-7, FR-8, FR-12)
+### Stage 9: deploy and trial (phase 9)
 
-- [ ] Search, filter, sort and closing soon working together
-- [ ] Status changes with toasts
-- [ ] Type correction saves a sender rule
-- [ ] Delete everything and revoke the Google token
+- [ ] **CP-42 Production build.** Express serves `client/dist` with a fallback to `index.html`, sets `trust proxy` and secure cookies in production. *Done when:* `npm run build` then starting the server serves the whole app on one address.
+- [ ] **CP-43 Render deploy.** Service set up, environment variables set, live callback URL added in Google Cloud. *Done when:* a test user signs in on the live site.
+- [ ] **CP-44 Privacy pass.** Check scope, no tokens or email text in logs, every query filters by `userId`, `.env` not in git, delete verified. *Done when:* each item is ticked in the handoff note.
+- [ ] **CP-45 Phone pass.** Every page on a real phone, live. *Done when:* nothing overflows or is unreadable.
+- [ ] **CP-46 Trial.** Add classmates as test users, collect feedback, fix the top problems. *Done when:* a few classmates have used it and the main problems they hit are fixed.
+- [ ] **CP-47 Wrap-up.** Docs and README match the code, the live link is in the README, `frontend-prototype/` is removed, and the repo is tagged `v1.0`. *Done when:* a fresh clone follows the README and runs.
 
-### Phase 9: deploy and trial
+If time runs short, cut in this order: CP-36 (For you), CP-35 resources, CP-38 (category correction). Everything else is needed for the app to work.
 
-- [ ] Deployed on Render with environment variables set
-- [ ] Render callback URL added in Google Cloud
-- [ ] Trial with a few test users
+## Handoff log
+
+Newest first. One entry per finished checkpoint: the date, the checkpoint, what is left or surprising, and what the next person should check first.
+
+- 2026-11-17: Before CP-01. Docs, code standards, tracker and repo files are in place. Start at CP-01.
 
 ## Decisions made during the build
 

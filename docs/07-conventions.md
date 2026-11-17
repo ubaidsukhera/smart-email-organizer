@@ -30,9 +30,10 @@ The detailed rules are in [09-code-standards.md](09-code-standards.md). The shor
 
 ## Git
 
-- `main` always runs. Work on a short branch per task, such as `port-dashboard` or `sync-route`, and merge through a pull request the other person reads.
+- `main` always runs. Each of us works on a personal branch named after ourselves, and `main` changes only through a pull request the other person reads. How checkpoints are taken and handed over is in [11-workflow.md](11-workflow.md).
 - Commit messages are short, plain and in the present tense: "Add sync route", "Port dashboard page".
-- Pull before you start, and push at least once a day while working.
+- Pull `main` into your branch before you start, and push before you stop.
+- Merge pull requests with a merge commit, not squash.
 - Never commit `.env`, real email data, tokens, or anything from `local/`.
 - Keep the repo about the app itself. Personal notes and paths from your own computer stay out of committed files.
 

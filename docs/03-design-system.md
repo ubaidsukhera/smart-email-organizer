@@ -1,6 +1,6 @@
 # Design system
 
-The source of truth is `frontend-prototype/css/style.css`. When porting to React, copy that file and the fonts unchanged. This page explains the rules behind it so new screens fit in.
+The source of truth is `frontend-prototype/css/style.css`. When porting to React, copy that file and the fonts unchanged. The only change allowed is adding small classes at the end to replace the prototype's inline styles. This page explains the rules behind it so new screens fit in.
 
 ## Tone
 

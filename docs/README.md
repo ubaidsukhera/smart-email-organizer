@@ -13,7 +13,9 @@ These files describe what Opportune is, what it should do, and the current plan 
 | [07-conventions.md](07-conventions.md) | How we write code, name things, commit and keep these docs current | Before your first commit |
 | [08-decisions.md](08-decisions.md) | Choices already made and why | You want to change something that seems odd |
 | [09-code-standards.md](09-code-standards.md) | How the code itself is written, with examples | Before writing or reviewing code |
-| [10-progress-tracker.md](10-progress-tracker.md) | What is done, in progress and next | Start and end of every session |
+| [10-progress-tracker.md](10-progress-tracker.md) | The checkpoints, what is done and what is next | Start and end of every session |
+| [../AGENTS.md](../AGENTS.md) | Instructions for coding assistants: reading order, rules, handoff format | Before starting any task with an assistant |
+| [11-workflow.md](11-workflow.md) | How we take turns, hand work over and use GitHub | Before your first checkpoint |
 
 ## How to treat these docs
 
@@ -23,4 +25,4 @@ The architecture, API and roadmap are the current plan. They are a starting path
 
 ## Project status
 
-The clickable prototype is finished and lives in `frontend-prototype/`. It is plain HTML, CSS and JavaScript running on made-up data. The next step is moving it to React (phase 1 in the roadmap) and starting the Express server.
+The clickable prototype is finished and lives in `frontend-prototype/`. It is plain HTML, CSS and JavaScript running on made-up data. The build is split into checkpoints in the progress tracker. The next one is CP-01.

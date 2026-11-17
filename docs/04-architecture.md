@@ -62,7 +62,7 @@ The browser only ever holds a session cookie. Tokens stay on the server.
 
 ## Sync flow
 
-1. `POST /api/sync` loads the user's refresh token and asks Gmail for message IDs matching the search query. The first sync covers 6 months; later syncs start from `lastSyncAt`.
+1. `POST /api/sync` (the Sync page reads progress from `GET /api/sync/status`) loads the user's refresh token and asks Gmail for message IDs matching the search query. The first sync covers 6 months; later syncs start from `lastSyncAt`.
 2. For each new message ID, the server fetches the message, reads the sender, subject, date and text body.
 3. `sort.js` picks a type. A saved sender rule wins; otherwise keyword rules decide.
 4. `extract.js` pulls the deadline, organisation, apply link and skills.
@@ -86,6 +86,8 @@ User {
   name: String
   encryptedRefreshToken: String
   lastSyncAt: Date
+  syncStage: String        // current step of a running sync, for the Sync page
+  syncCounts: Object       // found, stored, sorted so far
   createdAt: Date
 }
 
@@ -104,7 +106,6 @@ Opportunity {
   applyLink: String | null
   skills: [String]
   status: 'none' | 'saved' | 'applied' | 'interview' | 'rejected'
-  archived: Boolean
 }
 
 Cv {
@@ -124,6 +125,8 @@ SenderRule {
 
 Every query filters by the signed-in user's `userId`. No route returns data for another user.
 
+An opportunity is open until its deadline passes; items with no deadline stay open. There is no stored `archived` flag, since it can be worked out from `deadline`.
+
 ## Security rules
 
 - Gmail scope is `gmail.readonly` and nothing more.
@@ -133,6 +136,8 @@ Every query filters by the signed-in user's `userId`. No route returns data for 
 - Store extracted fields and a short snippet only, never full email bodies or attachments.
 - Delete account removes the User, Opportunities, Cv, SenderRules and the session, and revokes the Google token.
 - Real email data, including the labelled test set, stays out of the repo.
+- The sign-in flow checks the OAuth `state` value, so a forged callback is rejected.
+- Links found in emails are untrusted. Only `http` and `https` links are kept, and email text is never inserted into the page as HTML.
 
 ## Environment variables
 
@@ -141,7 +146,7 @@ Every query filters by the signed-in user's `userId`. No route returns data for 
 | `MONGODB_URI` | Atlas connection string |
 | `GOOGLE_CLIENT_ID` | From Google Cloud, OAuth client |
 | `GOOGLE_CLIENT_SECRET` | From Google Cloud, OAuth client |
-| `GOOGLE_REDIRECT_URI` | `http://localhost:3000/auth/google/callback` locally, the Render URL in production |
+| `GOOGLE_REDIRECT_URI` | `http://localhost:5173/auth/google/callback` locally (the Vite proxy forwards it to the server), the Render URL in production |
 | `SESSION_SECRET` | A long random string |
 | `TOKEN_KEY` | 32 random bytes as hex, for token encryption |
 | `NODE_ENV` | `production` on Render |
@@ -153,3 +158,5 @@ The OAuth app stays in Testing mode. That allows up to 100 test users, each adde
 ## Render notes
 
 The free web service sleeps after 15 minutes without traffic and takes about a minute to wake. Keep the first page light so the wait is the only delay.
+
+Behind Render's proxy, set `app.set('trust proxy', 1)` so secure cookies work. Atlas network access must allow all addresses, since the free service has no fixed IP.

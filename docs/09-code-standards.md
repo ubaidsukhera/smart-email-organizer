@@ -14,6 +14,7 @@ Rules for everyone who writes code here, in every session. They stop the code dr
 ## JavaScript
 
 - Plain JavaScript with ES modules on both sides. No TypeScript.
+- Two-space indentation, single quotes, no semicolons.
 - `const` by default, `let` only when the value changes. Never `var`.
 - `async`/`await` for anything asynchronous. Never leave a promise unhandled.
 - No empty `catch` blocks. Log the error or handle it.
@@ -26,7 +27,7 @@ Rules for everyone who writes code here, in every session. They stop the code dr
 - Function components only. One component per file, exported by name, for example `export function OppRow()`.
 - Order inside a file: imports, the component, then inside it state, values worked out from state, handlers, and the returned JSX.
 - Pages load data in a `useEffect`, through functions in `api.js`. Small components such as `OppRow`, `Bars` and `Toast` receive props and never fetch.
-- Use classes from `style.css`. No inline styles, and no new CSS until the closest existing class has been tried.
+- Use classes from `style.css`. No inline styles, and no new CSS until the closest existing class has been tried. Where the prototype used an inline style, add a small class at the end of `style.css` instead.
 - Check every new screen at phone width as well as desktop.
 - A saved change shows a toast. A failed one shows a plain sentence, never the raw error.
 
@@ -85,6 +86,8 @@ Approved:
 - Client: `react`, `react-dom`, `react-router-dom`, `vite`, `@vitejs/plugin-react`
 - Server: `express`, `mongoose`, `express-session`, `connect-mongo`, `googleapis`, `chrono-node`, `pdf-parse`, `multer`
 
+`pdf-parse` 1.1.1 tries to read a test file when imported as an ES module. Import `pdf-parse/lib/pdf-parse.js` instead.
+
 Anything else needs agreement from both of us, and this list is updated in the same commit. Use `node --env-file=.env` and `node --watch` instead of `dotenv` and `nodemon`.
 
 ## Checking a change
@@ -94,4 +97,4 @@ Before committing:
 1. Run the app and use the feature once, start to finish.
 2. Try one failure: signed out, empty list, wrong id.
 3. Confirm no secret, token or real email text is in the diff (`git diff --staged`).
-4. Update the matching doc and the [progress tracker](10-progress-tracker.md).
+4. Update the matching doc, and when a checkpoint is finished, tick it in the [progress tracker](10-progress-tracker.md) with a handoff note.
