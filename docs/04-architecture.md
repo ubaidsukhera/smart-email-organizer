@@ -25,10 +25,10 @@ smart-email-organizer/
       api.js              all fetch calls in one place
       pages/              Landing, Connect, Sync, Dashboard, Detail, Stand, Tracker, Profile, Settings
       components/         Shell, OppRow, Bars, Toast
-      styles/style.css    copied from the prototype
+      styles/style.css    copied from the prototype, unchanged
+      fonts/              beside styles/, so the font paths in style.css still work
       constants.js        categories, statuses and other shared values
       mock-data.js        used until the API is ready
-    public/fonts/
   server/                 Express API
     index.js              app setup, sessions, routes, serves client/dist in production
     routes/               auth.js, opportunities.js, stand.js, cv.js, account.js
