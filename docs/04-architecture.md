@@ -24,7 +24,7 @@ smart-email-organizer/
       App.jsx             routes
       api.js              all fetch calls in one place
       pages/              Landing, Connect, Sync, Dashboard, Detail, Stand, Tracker, Profile, Settings
-      components/         Shell, OppRow, Bars, Toast
+      components/         Shell, OppRow, Due, Bars, Toast
       styles/style.css    copied from the prototype, unchanged
       fonts/              beside styles/, so the font paths in style.css still work
       constants.js        categories, statuses and other shared values

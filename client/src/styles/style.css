@@ -169,3 +169,14 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 32px; font-size: 13p
 
 /* classes that replace the prototype's inline styles */
 .top8 { margin-top: 8px; }
+#q { width: 260px; }
+.flush { margin: 0; }
+.narrow { max-width: 680px; }
+.cvbox { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.addform { display: flex; gap: 8px; margin-top: 6px; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; }
+.note { font-size: 13px; margin: 0; }
+.full { width: 100%; }
+.next { margin-top: 14px; }
+.legend i.have { background: var(--dusk); }
+.legend i.miss { background: var(--powder); }

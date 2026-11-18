@@ -1,9 +1,121 @@
+import { Fragment, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+
+import { getCv, getOpportunities } from '../api.js'
+import { Bars } from '../components/Bars.jsx'
+import { OppRow } from '../components/OppRow.jsx'
 import { Shell } from '../components/Shell.jsx'
+import { CLOSING_SOON_DAYS } from '../constants.js'
+import { daysLeft, fmt, today } from '../dates.js'
+
+const TABS = [
+  ['all', 'All'],
+  ['internship', 'Internships'],
+  ['job', 'Jobs'],
+  ['scholarship', 'Scholarships'],
+  ['event', 'Events'],
+  ['other', 'Other'],
+  ['foryou', 'For you'],
+]
+
+const byDeadline = (a, b) => ((a.deadline || '9') < (b.deadline || '9') ? -1 : 1)
 
 export function Dashboard() {
+  const [items, setItems] = useState(null)
+  const [mySkills, setMySkills] = useState([])
+  const [failed, setFailed] = useState(false)
+  const [tab, setTab] = useState('all')
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState('deadline')
+
+  useEffect(() => {
+    Promise.all([getOpportunities(), getCv().catch(() => ({ skills: [] }))])
+      .then(([data, cv]) => {
+        setItems(data.items)
+        setMySkills(cv.skills)
+      })
+      .catch(() => setFailed(true))
+  }, [])
+
+  if (failed || !items) {
+    return (
+      <Shell page="dashboard">
+        <p className="muted">{failed ? 'Could not load your opportunities. Try refreshing the page.' : 'Loading…'}</p>
+      </Shell>
+    )
+  }
+
+  const open = items.filter(o => !o.deadline || daysLeft(o.deadline) >= 0)
+  const fit = o => o.skills.filter(s => mySkills.includes(s)).length
+  const inTab = (o, t) => t === 'all' || (t === 'foryou' ? fit(o) > 0 : o.category === t)
+
+  const q = query.trim().toLowerCase()
+  const list = open.filter(o => inTab(o, tab) && `${o.subject}${o.organisation}${o.skills}`.toLowerCase().includes(q))
+  if (tab === 'foryou') list.sort((a, b) => fit(b) - fit(a))
+  else if (sort === 'deadline') list.sort(byDeadline)
+  else list.sort((a, b) => (a.receivedAt < b.receivedAt ? 1 : -1))
+
+  const soon = open.filter(o => o.deadline && daysLeft(o.deadline) <= CLOSING_SOON_DAYS).sort(byDeadline)
+  const week = o => Math.max(1, Math.ceil(daysLeft(o.deadline) / 7))
+  const weeks = [1, 2, 3, 4].map(w => ({
+    label: w === 1 ? 'This week' : `In ${w} weeks`,
+    value: open.filter(o => o.deadline && week(o) === w).length,
+  }))
+
+  const count = list.length === open.length ? `${open.length} open` : `${list.length} of ${open.length} open`
+
   return (
     <Shell page="dashboard">
-      <h1>Opportunities</h1>
+      <div className="head">
+        <div>
+          <h1>Opportunities</h1>
+          <p className="muted">{count} on {fmt(today())}</p>
+        </div>
+        <div id="tools">
+          <input
+            type="search"
+            id="q"
+            placeholder="Search title, organisation or skill"
+            aria-label="Search"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+          />
+          <select id="sort" aria-label="Sort" value={sort} onChange={e => setSort(e.target.value)}>
+            <option value="deadline">Deadline first</option>
+            <option value="new">Newest first</option>
+          </select>
+        </div>
+      </div>
+      <p className="closing">
+        <b className="soon">Closing this week:</b>{' '}
+        <span>
+          {soon.slice(0, 3).map((o, i) => (
+            <Fragment key={o.id}>
+              {i > 0 && ', '}
+              <Link to={`/opportunity/${o.id}`}>{o.subject}</Link> <span className="mono soon">{fmt(o.deadline)}</span>
+            </Fragment>
+          ))}
+          {soon.length > 3 && `, and ${soon.length - 3} more`}
+        </span>
+      </p>
+      <div className="tabs">
+        {TABS.map(([key, label]) => (
+          <button key={key} className={key === tab ? 'on' : undefined} onClick={() => setTab(key)}>
+            {label} <span className="muted">{open.filter(o => inTab(o, key)).length}</span>
+          </button>
+        ))}
+      </div>
+      <div className="split">
+        <div className="rows">
+          {list.length > 0
+            ? list.map(opp => <OppRow key={opp.id} opp={opp} mySkills={mySkills} />)
+            : <p className="muted empty">Nothing {q ? `matches "${query.trim()}"` : 'here yet'}.</p>}
+        </div>
+        <div className="box">
+          <h3>Deadlines ahead</h3>
+          <div><Bars rows={weeks} /></div>
+        </div>
+      </div>
     </Shell>
   )
 }
