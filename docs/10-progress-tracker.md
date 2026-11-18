@@ -6,8 +6,8 @@ Tick a checkpoint only when its "done when" line is true, and add a line to the 
 
 ## Current status
 
-**Last completed:** CP-06
-**Next:** CP-07. CP-01 to CP-03 (GitHub board, Google Cloud, Atlas) are setup done in the browser and can happen at any time before CP-15.
+**Last completed:** CP-07
+**Next:** CP-08. CP-01 to CP-03 (GitHub board, Google Cloud, Atlas) are setup done in the browser and can happen at any time before CP-15.
 
 ## Checkpoints
 
@@ -22,7 +22,7 @@ Tick a checkpoint only when its "done when" line is true, and add a line to the 
 - [x] **CP-04 Client scaffold.** `client/` with Vite, React and React Router. `vite.config.js` forwards `/api` and `/auth` to port 3000. Copy `style.css` and the fonts unchanged, add `constants.js`, and set up a route for each of the 9 pages with a placeholder. *Done when:* `npm run dev` opens every route.
 - [x] **CP-05 Shell, Toast and mock API.** `Shell`, `Toast`, and `api.js` returning data from `mock-data.js` in the shapes of [05-api.md](05-api.md). *Done when:* the sidebar shows on a page and a toast can be triggered from it.
 - [x] **CP-06 OppRow and Bars.** *Done when:* both render sample data and look like the prototype.
-- [ ] **CP-07 Dashboard.** Tabs including For you, search, sort, closing soon line, deadlines chart. Filtering happens in the browser, as in the prototype. *Done when:* it matches the prototype side by side.
+- [x] **CP-07 Dashboard.** Tabs including For you, search, sort, closing soon line, deadlines chart. Filtering happens in the browser, as in the prototype. *Done when:* it matches the prototype side by side.
 - [ ] **CP-08 Detail page.** Facts, skills, status and type controls, apply and original-email buttons. *Done when:* it matches the prototype and the toasts appear.
 - [ ] **CP-09 Tracker page.** *Done when:* a status change moves the item between columns.
 - [ ] **CP-10 Where you stand page.** Month filter, skill bars, coverage line, gaps. *Done when:* it matches the prototype.
@@ -94,6 +94,7 @@ If time runs short, cut in this order: CP-36 (For you), CP-35 resources, CP-38 (
 
 Newest first. One entry per finished checkpoint: the date, the checkpoint, what is left or surprising, and what the next person should check first.
 
+- 2026-11-18: CP-07 done. The Dashboard page has the seven tabs with counts, search, sort, the closing-soon line, the deadlines chart and the empty message, with all filtering done in the browser on the list loaded once. It also shows "Loading…" and a plain error line, which the prototype did not have. Checked by loading the prototype's `dashboard.html` and the React page side by side in a simulated browser and running the same 16 steps on both (each tab, a search, a search with no results, newest first, For you with newest first): the page HTML was identical at every step. The search box width moved from an inline style to `#q` at the end of `style.css`. Not yet seen in a real browser. If there is no CV yet, For you is empty, which is the intended behaviour. Next: CP-08 (Detail page).
 - 2026-11-18: CP-06 done. `OppRow` (props `opp` and `mySkills`), `Bars` (rows of `{ label, value, mine }`) and a small `Due` component for the "4 days left" text, which the Detail page will reuse. `daysLeft` and `fmt` are now in `dates.js`, and `CATEGORY_LABELS` in `constants.js`. Checked by rendering all 24 mock opportunities with the prototype's own `row()` and the React `OppRow` and comparing the HTML: identical except the `data-discover` attribute React Router adds to links. `Bars` matched the prototype's `bars()` too. The Dashboard page now shows 5 rows and a sample bar so the pieces can be seen in the browser; CP-07 replaces that. Not yet seen in a real browser. After `npm install` on Windows the `node_modules` in the shared folder no longer works on the Linux side, so run builds and checks on your own machine. Next: CP-07 (Dashboard).
 - 2026-11-17: CP-05 done. `Shell` (sidebar, name, "Synced X ago", Refresh), `Toast` (call `toast('text')` from `toast.js`) and a mock `api.js` with the shapes of `docs/05-api.md` (state is in memory, so it resets on reload). `mock-data.js` is the prototype's data as an ES module. All six app pages are wrapped in `Shell` with a placeholder heading. Checked in a simulated browser (jsdom): the sidebar and active link render, the name and sync time load, Refresh shows the toast and it hides after 2.4 s. Not yet looked at in a real browser. `GET /api/stand` gained an `emails` field, since the page says how many emails the counts come from. `daysLeft` and `fmt` are not written yet; add them to `dates.js` in CP-06. Next: CP-06 (OppRow and Bars).
 - 2026-11-17: CP-04 done. `client/` builds, and all 9 routes render their placeholder heading (checked by rendering each route from Node; not yet opened in a browser, so run `npm run dev` in `client/` and glance at them). Fonts live in `client/src/fonts/` so `style.css` stays byte-for-byte identical to the prototype's. `client/src/components/` is empty on purpose. Next: CP-05 (Shell, Toast, mock `api.js`).

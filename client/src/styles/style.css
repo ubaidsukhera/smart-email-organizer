@@ -169,3 +169,4 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 32px; font-size: 13p
 
 /* classes that replace the prototype's inline styles */
 .top8 { margin-top: 8px; }
+#q { width: 260px; }
