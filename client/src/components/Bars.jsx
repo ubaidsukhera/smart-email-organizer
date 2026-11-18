@@ -5,8 +5,9 @@ export function Bars({ rows }) {
     <div className="bar" key={label}>
       <span>{label}</span>
       <div>
-        {/* the width comes from the data, so it cannot be a fixed class */}
-        <i style={{ width: `${(value / max) * 100}%` }} className={mine ? 'have' : undefined} />
+        <svg className="bar-fill" aria-hidden="true">
+          <rect width={`${(value / max) * 100}%`} height="100%" rx="3" className={mine ? 'have' : undefined} />
+        </svg>
       </div>
       <b>{value}</b>
     </div>
