@@ -9,3 +9,10 @@ export const CATEGORY_LABELS = {
   event: 'Event',
   other: 'Other',
 }
+export const STATUS_LABELS = {
+  none: 'Not tracking',
+  saved: 'Saved',
+  applied: 'Applied',
+  interview: 'Interview',
+  rejected: 'Rejected',
+}

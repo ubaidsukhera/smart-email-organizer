@@ -6,8 +6,8 @@ Tick a checkpoint only when its "done when" line is true, and add a line to the 
 
 ## Current status
 
-**Last completed:** CP-07
-**Next:** CP-08. CP-01 to CP-03 (GitHub board, Google Cloud, Atlas) are setup done in the browser and can happen at any time before CP-15.
+**Last completed:** CP-12
+**Next:** CP-13. CP-01 to CP-03 (GitHub board, Google Cloud, Atlas) are setup done in the browser and can happen at any time before CP-15.
 
 ## Checkpoints
 
@@ -23,11 +23,11 @@ Tick a checkpoint only when its "done when" line is true, and add a line to the 
 - [x] **CP-05 Shell, Toast and mock API.** `Shell`, `Toast`, and `api.js` returning data from `mock-data.js` in the shapes of [05-api.md](05-api.md). *Done when:* the sidebar shows on a page and a toast can be triggered from it.
 - [x] **CP-06 OppRow and Bars.** *Done when:* both render sample data and look like the prototype.
 - [x] **CP-07 Dashboard.** Tabs including For you, search, sort, closing soon line, deadlines chart. Filtering happens in the browser, as in the prototype. *Done when:* it matches the prototype side by side.
-- [ ] **CP-08 Detail page.** Facts, skills, status and type controls, apply and original-email buttons. *Done when:* it matches the prototype and the toasts appear.
-- [ ] **CP-09 Tracker page.** *Done when:* a status change moves the item between columns.
-- [ ] **CP-10 Where you stand page.** Month filter, skill bars, coverage line, gaps. *Done when:* it matches the prototype.
-- [ ] **CP-11 Profile page.** CV upload control and editable skills. The "What you are looking for" box is left out (see [08-decisions.md](08-decisions.md)). *Done when:* adding and removing a skill updates the page.
-- [ ] **CP-12 Settings page.** Delete confirmation dialog. *Done when:* cancel and confirm both behave as in the prototype.
+- [x] **CP-08 Detail page.** Facts, skills, status and type controls, apply and original-email buttons. *Done when:* it matches the prototype and the toasts appear.
+- [x] **CP-09 Tracker page.** *Done when:* a status change moves the item between columns.
+- [x] **CP-10 Where you stand page.** Month filter, skill bars, coverage line, gaps. *Done when:* it matches the prototype.
+- [x] **CP-11 Profile page.** CV upload control and editable skills. The "What you are looking for" box is left out (see [08-decisions.md](08-decisions.md)). *Done when:* adding and removing a skill updates the page.
+- [x] **CP-12 Settings page.** Delete confirmation dialog. *Done when:* cancel and confirm both behave as in the prototype.
 - [ ] **CP-13 Landing, Connect and Sync pages.** *Done when:* the flow from landing to dashboard works on mock data.
 - [ ] **CP-14 Port check.** Compare every page with the prototype at desktop and phone width, and turn the prototype's inline styles into classes added at the end of `style.css`. *Done when:* no visible difference remains.
 
@@ -94,6 +94,11 @@ If time runs short, cut in this order: CP-36 (For you), CP-35 resources, CP-38 (
 
 Newest first. One entry per finished checkpoint: the date, the checkpoint, what is left or surprising, and what the next person should check first.
 
+- 2026-11-18: CP-12 done. Settings shows the connected account (from `getMe()`), what we keep and never keep, and Delete everything. The dialog opens on the button, Cancel closes it with the toast "Nothing was deleted", and Delete calls `deleteAccount()` then goes to `/?deleted=1` (the Landing page, CP-13, should show the "everything was deleted" note for that). Checked against `settings.html` in a simulated browser: open, cancel, open again all identical, and confirm lands on the landing route. Next: CP-13 (Landing, Connect and Sync).
+- 2026-11-18: CP-11 done. Profile shows the CV file name and upload date, a Replace CV control (PDF only, mock re-reads the CV and gives its skills back), removable skill tags and an add-a-skill form that ignores empty or duplicate entries. The "What you are looking for" box is left out, as decided. Checked against `profile.html` (with that box removed from the prototype side) over remove, add, duplicate add and upload: identical markup and toast text at every step. Next: CP-12 (Settings).
+- 2026-11-18: CP-10 done. Where you stand has the month buttons, the coverage line, the top 10 skill bars, the legend and the top 4 gaps with a learning link or the "projects and societies" line. It asks `getStand(month)` each time a month is chosen. Checked against `stand.html` across all 7 buttons: identical at every step. The legend colours moved from inline styles to `.legend i.have` and `.legend i.miss`. Next: CP-11 (Profile).
+- 2026-11-18: CP-09 done. Tracker has the four columns with counts; changing the select moves the item (or removes it) and shows the same toasts as the prototype. Checked against `tracker.html` over 4 moves and a removal: identical. Next: CP-10 (Where you stand).
+- 2026-11-18: CP-08 done. Detail shows the title, organisation, both buttons with their toasts, the snippet, skills split into on-CV and not-yet, the facts box, and the status and type controls. `STATUS_LABELS` was added to `constants.js`, and small helper classes (`.flush`, `.narrow`, `.cvbox`, `.addform`, `.actions`, `.note`, `.full`, `.next`) were added at the end of `style.css` in place of the prototype's inline styles. Checked against `detail.html` for three opportunities (with a deadline, without one, and with a type change) plus status changes: identical. A missing id shows a plain "could not find" line. Next: CP-09 (Tracker).
 - 2026-11-18: CP-07 done. The Dashboard page has the seven tabs with counts, search, sort, the closing-soon line, the deadlines chart and the empty message, with all filtering done in the browser on the list loaded once. It also shows "Loading…" and a plain error line, which the prototype did not have. Checked by loading the prototype's `dashboard.html` and the React page side by side in a simulated browser and running the same 16 steps on both (each tab, a search, a search with no results, newest first, For you with newest first): the page HTML was identical at every step. The search box width moved from an inline style to `#q` at the end of `style.css`. Not yet seen in a real browser. If there is no CV yet, For you is empty, which is the intended behaviour. Next: CP-08 (Detail page).
 - 2026-11-18: CP-06 done. `OppRow` (props `opp` and `mySkills`), `Bars` (rows of `{ label, value, mine }`) and a small `Due` component for the "4 days left" text, which the Detail page will reuse. `daysLeft` and `fmt` are now in `dates.js`, and `CATEGORY_LABELS` in `constants.js`. Checked by rendering all 24 mock opportunities with the prototype's own `row()` and the React `OppRow` and comparing the HTML: identical except the `data-discover` attribute React Router adds to links. `Bars` matched the prototype's `bars()` too. The Dashboard page now shows 5 rows and a sample bar so the pieces can be seen in the browser; CP-07 replaces that. Not yet seen in a real browser. After `npm install` on Windows the `node_modules` in the shared folder no longer works on the Linux side, so run builds and checks on your own machine. Next: CP-07 (Dashboard).
 - 2026-11-17: CP-05 done. `Shell` (sidebar, name, "Synced X ago", Refresh), `Toast` (call `toast('text')` from `toast.js`) and a mock `api.js` with the shapes of `docs/05-api.md` (state is in memory, so it resets on reload). `mock-data.js` is the prototype's data as an ES module. All six app pages are wrapped in `Shell` with a placeholder heading. Checked in a simulated browser (jsdom): the sidebar and active link render, the name and sync time load, Refresh shows the toast and it hides after 2.4 s. Not yet looked at in a real browser. `GET /api/stand` gained an `emails` field, since the page says how many emails the counts come from. `daysLeft` and `fmt` are not written yet; add them to `dates.js` in CP-06. Next: CP-06 (OppRow and Bars).
