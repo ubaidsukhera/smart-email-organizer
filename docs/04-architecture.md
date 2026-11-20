@@ -33,15 +33,17 @@ smart-email-organizer/
       mock-data.js        used until the API is ready
   server/                 Express API
     index.js              app setup, sessions, routes, serves client/dist in production
-    routes/               auth.js, opportunities.js, stand.js, cv.js, account.js
+    routes/               auth.js, opportunities.js, stand.js, cv.js, account.js (GET /me and delete)
     models/               User.js, Opportunity.js, Cv.js, SenderRule.js
     lib/
       google.js           OAuth client and Gmail calls
       crypto.js           encrypt and decrypt refresh tokens
+      requireAuth.js      401 when there is no signed-in session
       sort.js             keyword and sender rules
       extract.js          deadline, organisation, apply link, skills
       skills.js           the skill list and learning resources
       constants.js        categories, statuses, closing-soon and sync windows
+    scripts/              check-crypto.js and check-models.js, run by hand to check a part
     .env.example          names of the variables, no values
   docs/                   these files
   frontend-prototype/     the finished HTML prototype, kept as a reference until the port is done
@@ -150,9 +152,15 @@ An opportunity is open until its deadline passes; items with no deadline stay op
 | `GOOGLE_CLIENT_ID` | From Google Cloud, OAuth client |
 | `GOOGLE_CLIENT_SECRET` | From Google Cloud, OAuth client |
 | `GOOGLE_REDIRECT_URI` | `http://localhost:5173/auth/google/callback` locally (the Vite proxy forwards it to the server), the Render URL in production |
-| `SESSION_SECRET` | A long random string |
-| `TOKEN_KEY` | 32 random bytes as hex, for token encryption |
+| `SESSION_SECRET` | A long random string. Each person can use their own |
+| `TOKEN_KEY` | 32 random bytes as hex (64 characters), for token encryption. Both of us use the same one, because the tokens are saved in the shared database |
 | `NODE_ENV` | `production` on Render |
+
+Make `SESSION_SECRET` and `TOKEN_KEY` with this command, one run for each:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
 ## Google Cloud setup
 
