@@ -18,6 +18,14 @@ const item = o => ({
   skills: o.skills,
 })
 
+// the real sign-in check; null means signed out. Pages still use the mock getMe below until CP-20.
+export async function getSignedInUser() {
+  const res = await fetch('/api/me')
+  if (res.status === 401) return null
+  if (!res.ok) throw new Error(`GET /api/me failed with ${res.status}`)
+  return res.json()
+}
+
 export const getMe = async () => ({
   email: USER.email,
   name: USER.name,

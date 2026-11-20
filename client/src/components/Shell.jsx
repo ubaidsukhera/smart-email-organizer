@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
-import { getMe } from '../api.js'
+import { getSignedInUser } from '../api.js'
 import { ago } from '../dates.js'
 import { toast } from '../toast.js'
 
@@ -15,10 +15,14 @@ const LINKS = [
 
 export function Shell({ page, children }) {
   const [me, setMe] = useState(null)
+  const navigate = useNavigate()
 
+  // signed out goes to the landing page; a server that is not running leaves the page as it is
   useEffect(() => {
-    getMe().then(setMe)
-  }, [])
+    getSignedInUser()
+      .then(user => (user ? setMe(user) : navigate('/', { replace: true })))
+      .catch(err => console.error('[shell/me]', err))
+  }, [navigate])
 
   return (
     <div className="app">
@@ -39,7 +43,7 @@ export function Shell({ page, children }) {
         {me && (
           <div className="me">
             <b>{me.name}</b><br />
-            <span className="muted">Synced {ago(me.lastSyncAt)}</span><br />
+            <span className="muted">{me.lastSyncAt ? `Synced ${ago(me.lastSyncAt)}` : 'Not synced yet'}</span><br />
             <button
               className="btn ghost small top8"
               onClick={() => toast('Checked your inbox. Nothing new since the last sync.')}
