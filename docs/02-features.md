@@ -7,7 +7,7 @@ Must features make the app work at all. Should features are planned and expected
 | ID | Feature | Priority | Done when |
 |---|---|---|---|
 | FR-1 | Sign in with Google and grant read-only Gmail access | Must | A test user can sign in, the only Gmail scope requested is `gmail.readonly`, and they land on the sync page |
-| FR-2 | Fetch the last 6 months of likely opportunity mail with a Gmail search, then new mail on each sign-in and on Refresh | Must | The first sync finishes, a second sync adds only new emails, and no email is stored twice |
+| FR-2 | Fetch the last 2 weeks of likely opportunity mail with a Gmail search, then new mail on each sign-in and on Refresh | Must | The first sync finishes, a second sync adds only new emails, and no email is stored twice |
 | FR-3 | Sort each email as internship, job, scholarship, event or other | Must | Every stored opportunity has a type, and the sorting target below is met |
 | FR-4 | Pull out deadline, organisation and apply link, and link to the original email | Must | The detail page shows these fields when the email has them and opens the email in Gmail |
 | FR-5 | Search, filter by type, sort by deadline, and show what is closing soon | Must | All four work together on the dashboard |
@@ -45,7 +45,7 @@ The app will not send email, apply on the user's behalf, share mail data between
 |---|---|---|
 | Sorting | At least 75% correct | 100 emails from our own inboxes, labelled by hand, compared with the app's type |
 | Deadlines | Right in at least 60% of emails that state one | The same labelled set |
-| First sync | About two minutes for 6 months of mail | Timed on a real account |
+| First sync | Under a minute for 2 weeks of mail | Timed on a real account |
 | Skill counts | Match a hand count | 20 emails counted by hand |
 
 Sorting starts with keyword and sender rules. We try a small free model only if the rules miss the 75% target. The labelled emails are real mail, so they stay on our own computers and never go into the repo.

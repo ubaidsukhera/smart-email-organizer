@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { deleteAccount, getMe } from '../api.js'
+import { deleteAccount, getMe, logout } from '../api.js'
 import { Shell } from '../components/Shell.jsx'
 import { ago } from '../dates.js'
 import { toast } from '../toast.js'
@@ -14,6 +14,16 @@ export function Settings() {
   useEffect(() => {
     getMe().then(setMe)
   }, [])
+
+  async function signOut() {
+    try {
+      await logout()
+      navigate('/')
+    } catch (err) {
+      console.error('[settings/logout]', err)
+      toast('Could not sign out. Try again.')
+    }
+  }
 
   function cancel() {
     setAsking(false)
@@ -41,10 +51,11 @@ export function Settings() {
             <p className="flush">
               {me.email}<br />
               <span className="muted">
-                Read-only Gmail access. Last synced {ago(me.lastSyncAt)}. Reads mail from the last 6 months.
+                Read-only Gmail access. {me.lastSyncAt ? `Last synced ${ago(me.lastSyncAt)}.` : 'Not synced yet.'} Reads mail from the last 2 weeks.
               </span>
             </p>
           )}
+          <button className="btn ghost small top8" onClick={signOut}>Sign out</button>
         </div>
         <div className="box">
           <h2>What we keep</h2>

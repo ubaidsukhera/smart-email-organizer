@@ -33,17 +33,18 @@ smart-email-organizer/
       mock-data.js        used until the API is ready
   server/                 Express API
     index.js              app setup, sessions, routes, serves client/dist in production
-    routes/               auth.js, opportunities.js, stand.js, cv.js, account.js (GET /me and delete)
+    routes/               auth.js (sign-in, logout), sync.js, opportunities.js, account.js (GET /me); stand.js, cv.js and delete come later
     models/               User.js, Opportunity.js, Cv.js, SenderRule.js
     lib/
-      google.js           OAuth client and Gmail calls
+      google.js           OAuth client and Gmail calls (list ids, fetch one message in format full)
+      sync.js             search query, batches of 10, stores snippets, progress, one run per user at a time
       crypto.js           encrypt and decrypt refresh tokens
       requireAuth.js      401 when there is no signed-in session
       sort.js             keyword and sender rules
       extract.js          deadline, organisation, apply link, skills
       skills.js           the skill list and learning resources
       constants.js        categories, statuses, closing-soon and sync windows
-    scripts/              check-crypto.js and check-models.js, run by hand to check a part
+    scripts/              check-crypto.js and check-models.js, run by hand to check a part; reset.js clears one user's opportunities (development only)
     .env.example          names of the variables, no values
   docs/                   these files
   frontend-prototype/     the finished HTML prototype, kept as a reference until the port is done
@@ -76,7 +77,7 @@ The browser only ever holds a session cookie. Tokens stay on the server.
 A starting search query, to tune against the labelled set:
 
 ```
-newer_than:6m (internship OR intern OR job OR hiring OR scholarship OR fellowship OR event OR workshop OR "apply by" OR deadline)
+newer_than:14d (internship OR intern OR job OR hiring OR scholarship OR fellowship OR event OR workshop OR "apply by" OR deadline)
 ```
 
 Fetch messages in small batches so the first sync stays near two minutes without hitting Gmail rate limits.

@@ -18,7 +18,7 @@ University students who use Gmail and receive opportunity mail from their univer
 
 1. The student opens the landing page and goes to the access page, which explains in plain words what the app will read and what it will never do.
 2. They sign in with Google and grant read-only Gmail access.
-3. The server searches the last 6 months of mail for likely opportunity emails. The sync page shows progress.
+3. The server searches the last 2 weeks of mail for likely opportunity emails. The sync page shows progress.
 4. Each email is sorted into internship, job, scholarship, event or other, using keyword and sender rules.
 5. The server pulls out the deadline, organisation, apply link and skills mentioned, and stores those fields with a short snippet. It never stores the full email.
 6. The dashboard lists the opportunities as rows, like an inbox, with tabs by type, search, sorting by deadline and a closing-soon line at the top.

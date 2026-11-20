@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { getSignedInUser } from '../api.js'
+import { getMe } from '../api.js'
 import { ago } from '../dates.js'
 import { toast } from '../toast.js'
 
@@ -19,7 +19,7 @@ export function Shell({ page, children }) {
 
   // signed out goes to the landing page; a server that is not running leaves the page as it is
   useEffect(() => {
-    getSignedInUser()
+    getMe()
       .then(user => (user ? setMe(user) : navigate('/', { replace: true })))
       .catch(err => console.error('[shell/me]', err))
   }, [navigate])

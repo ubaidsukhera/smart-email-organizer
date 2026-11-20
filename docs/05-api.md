@@ -41,13 +41,13 @@ Ends the session. Returns `{ "ok": true }`.
 
 ### `POST /api/sync`
 
-Fetches new mail and stores opportunities. The first call covers 6 months.
+Fetches new mail and stores opportunities. The first call covers 2 weeks.
 
 ```json
 { "added": 42, "total": 186, "lastSyncAt": "2026-11-08T09:14:00.000Z" }
 ```
 
-If the Google token has expired it returns `401 { "error": "Google sign-in expired" }`, and the app sends the user to `/connect`.
+If a sync is already running for this user, the call waits for that run and returns its result, so a double click or a React double request does not start two. If the Google token has expired it returns `401 { "error": "Google sign-in expired" }`, and the app sends the user to `/connect`.
 
 ### `GET /api/sync/status`
 
@@ -110,7 +110,11 @@ The client works out closing soon (a deadline within 7 days) and the skills matc
 }
 ```
 
+`gmailLink` is not returned yet; it is added in CP-30. The detail response also includes `receivedAt`.
+
 ### `PATCH /api/opportunities/:id`
+
+Added early (CP-25) so the Detail page and Tracker work on real data. Saving the sender rule is added in CP-38.
 
 Body with either field, or both:
 
