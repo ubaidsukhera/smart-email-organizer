@@ -19,8 +19,8 @@ for (const name of ['MONGODB_URI', 'SESSION_SECRET']) {
 try {
   await mongoose.connect(process.env.MONGODB_URI)
   console.log('[server] connected to MongoDB')
-} catch (err) {
-  console.error('[server] could not connect to MongoDB:', err.message)
+} catch {
+  console.error('[server] could not connect to MongoDB. Check MONGODB_URI and Atlas network access.')
   process.exit(1)
 }
 
