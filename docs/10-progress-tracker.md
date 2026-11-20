@@ -6,8 +6,8 @@ Tick a checkpoint only when its "done when" line is true, and add a line to the 
 
 ## Current status
 
-**Last completed:** CP-14
-**Next:** CP-15, after the required setup. CP-01 to CP-03 (GitHub board, Google Cloud, Atlas) are setup done in the browser and can happen at any time before CP-15.
+**Last completed:** CP-15
+**Next:** CP-16. CP-01 (GitHub board and issues) is still open and does not block development.
 
 The nine-page React port runs on mock data. Google Cloud and Atlas setup must be verified before the server scaffold.
 
@@ -17,7 +17,7 @@ The nine-page React port runs on mock data. Google Cloud and Atlas setup must be
 
 - [ ] **CP-01 Branches and GitHub.** Both working branches match `main`. Create the labels, one milestone per stage, a project board, and one issue per checkpoint. Turn on a rule that `main` needs a pull request, if GitHub allows it. *Done when:* the board lists every checkpoint.
 - [x] **CP-02 Google Cloud.** Project, Gmail API enabled, consent screen in Testing mode with test users, and an OAuth client whose redirect URIs are `http://localhost:5173/auth/google/callback` (later also the live one). *Done when:* the client ID and secret are in your own `server/.env`, and nothing secret is committed.
-- [ ] **CP-03 MongoDB Atlas.** Free cluster, a database user, network access open to all addresses (Render has no fixed address). *Done when:* both of us can connect with Compass or `mongosh`.
+- [x] **CP-03 MongoDB Atlas.** Free cluster, a database user, network access open to all addresses (Render has no fixed address). *Done when:* both of us can connect with Compass or `mongosh`.
 
 ### Stage 1: React port on mock data (phase 1)
 
@@ -35,7 +35,7 @@ The nine-page React port runs on mock data. Google Cloud and Atlas setup must be
 
 ### Stage 2: server skeleton (phase 2)
 
-- [ ] **CP-15 Server scaffold.** `server/` with Express, Mongoose connected to Atlas, `index.js`, `.env.example` (names only), and `npm run dev` using `node --watch --env-file=.env`. *Done when:* the server starts and connects.
+- [x] **CP-15 Server scaffold.** `server/` with Express, Mongoose connected to Atlas, `index.js`, `.env.example` (names only), and `npm run dev` using `node --watch --env-file=.env`. *Done when:* the server starts and connects.
 - [ ] **CP-16 Models.** User, Opportunity, Cv and SenderRule as in [04-architecture.md](04-architecture.md), with their unique indexes. *Done when:* a test script saves a document and a duplicate `userId` + `gmailId` is rejected.
 - [ ] **CP-17 Sessions and sign-in check.** `express-session` with `connect-mongo`, a `requireAuth` check, and `GET /api/me` returning 401 when signed out. The client handles the 401 cleanly. *Done when:* a signed-out visit to `/dashboard` goes to the landing page without an error.
 
@@ -96,6 +96,7 @@ If time runs short, cut in this order: CP-36 (For you), CP-35 resources, CP-38 (
 
 Newest first. One entry per finished checkpoint: the date, the checkpoint, what is left or surprising, and what the next person should check first.
 
+- 2026-11-20: CP-15 done. `server/` has `index.js` (Express with `GET /api/health`, then connects to MongoDB and listens on `PORT`, default 3000), `package.json` (`npm run dev` uses `node --watch --env-file=.env`, `npm start` for production) and `.env.example` with all the variable names. Only `express` and `mongoose` are installed; the other server libraries are added in the checkpoint that first uses them. Checked: with no `MONGODB_URI` it stops with a clear message, with an unreachable database it stops with the reason, and with the connection step stubbed the server listens and `/api/health` answers `{"ok":true}`. Run against Atlas by one of us: it printed "connected to MongoDB" and the CP-03 box is ticked. Each person still has to check their own copy: copy `.env.example` to `.env`, paste `MONGODB_URI`, run `npm install` then `npm run dev` in `server/`, and expect "connected to MongoDB". The Atlas cluster, database user and open network access (CP-03) are set up. Next: CP-16 (Models).
 - 2026-11-19: CP-02 done. A Google Cloud project exists with the Gmail API enabled and the consent screen set to External in Testing mode. Four test users are added. The only scope is `gmail.readonly`. The OAuth client is a Web application with the redirect URI `http://localhost:5173/auth/google/callback`. The client ID and secret are not in the repo: whoever created them passes them privately, and each person puts them in their own `.env` (names are in `.env.example` from CP-15). The first secret was replaced with a new one and the old one was deleted. CP-03 (Atlas) is set up (cluster, database user, access from all addresses) but not ticked yet: the connection is first tested when the server starts in CP-15. Next: CP-15 once CP-03 is confirmed.
 - 2026-11-18: CP-14 done for the mock port. Compared all nine pages with the prototype at 390px and 1200px using the local browser preview. The agreed Profile interests box remains omitted; Sync labels its sample data and uses the sample count rather than the prototype's fabricated inbox count. No other layout differences were observed in the checked views. Replaced the dynamic inline chart width with an SVG width attribute and appended CSS; the original stylesheet prefix and five fonts match the prototype. Browser checks covered dashboard empty search, missing opportunity, tracker move and restore, skill add and remove, detail toast, settings dialog cancel, and the CP-13 mock flow and deletion toast. Mock API checks covered list, missing item, empty month, tracker and skills; the build and `git diff --check` passed. Error injection, real Gmail/Atlas, and real account deletion were not tested. A local prototype Vite cache was generated and remains untracked. Next: verify CP-01–CP-03, then CP-15.
 - 2026-11-18: CP-13 done. The mock Landing → Connect → Sync → Dashboard flow and the `?deleted=1` toast were observed in the browser; a cancelled sign-in message was also checked. Compared Landing, Connect and Sync with their prototypes at 390px and 1200px. Sync identifies the data as a preview and uses the sample list count rather than the prototype's fabricated inbox count; real Gmail progress belongs to CP-24. `npm run build` and `git diff --check` passed. The timer cleanup is present in code but leaving Sync before the redirect was not successfully exercised. Next: CP-14, including the remaining pages' desktop/phone comparisons.
