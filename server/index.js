@@ -5,11 +5,22 @@ import mongoose from 'mongoose'
 
 import { requireAuth } from './lib/requireAuth.js'
 import { accountRoutes } from './routes/account.js'
+import { authRoutes } from './routes/auth.js'
+import { opportunityRoutes } from './routes/opportunities.js'
+import { syncRoutes } from './routes/sync.js'
 
 const port = process.env.PORT || 3000
 const production = process.env.NODE_ENV === 'production'
 
-for (const name of ['MONGODB_URI', 'SESSION_SECRET']) {
+const required = [
+  'MONGODB_URI',
+  'SESSION_SECRET',
+  'TOKEN_KEY',
+  'GOOGLE_CLIENT_ID',
+  'GOOGLE_CLIENT_SECRET',
+  'GOOGLE_REDIRECT_URI',
+]
+for (const name of required) {
   if (!process.env[name]) {
     console.error(`[server] ${name} is missing. Copy .env.example to .env and fill it in.`)
     process.exit(1)
@@ -38,6 +49,11 @@ app.use(
 )
 
 app.get('/api/health', (req, res) => res.json({ ok: true }))
-app.use('/api', requireAuth, accountRoutes)
+app.use('/auth', authRoutes)
+app.use('/api', requireAuth)
+app.use('/api', accountRoutes)
+app.use('/api/sync', syncRoutes)
+app.use('/api/opportunities', opportunityRoutes)
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }))
 
 app.listen(port, () => console.log(`[server] listening on http://localhost:${port}`))

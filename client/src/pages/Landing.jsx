@@ -61,7 +61,7 @@ export function Landing() {
         <h2>Filter your mail. Apply from one place.</h2>
         <ol>
           <li>Sign in with Google and allow read-only access. There is no new password.</li>
-          <li>Opportune looks through the last six months of your mail, sorts out the opportunities, and finds the deadline and apply link where the email gives them.</li>
+          <li>Opportune looks through the last two weeks of your mail, sorts out the opportunities, and finds the deadline and apply link where the email gives them.</li>
           <li>You see what closes soon, track what you have applied to, and apply on each organisation's own site.</li>
         </ol>
       </section>

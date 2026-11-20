@@ -1,50 +1,47 @@
-import { CV_SKILLS, LEARN, OPPS, USER } from './mock-data.js'
+import { CV_SKILLS, LEARN, OPPS } from './mock-data.js'
 import { today } from './dates.js'
 
-// Mock API with the same shapes as docs/05-api.md. State lives in memory,
-// so changes survive page changes but not a reload. Swap in fetch calls later.
-const statuses = { 1: 'saved', 7: 'applied', 12: 'interview', 23: 'rejected' }
-const categories = {}
-let cv = { fileName: 'zara-ahmed-cv.pdf', uploadedAt: '2026-11-03T10:00:00.000Z', skills: [...CV_SKILLS] }
-
-const item = o => ({
-  id: o.id,
-  subject: o.title,
-  organisation: o.org,
-  category: categories[o.id] || o.type,
-  deadline: o.deadline || null,
-  receivedAt: o.received,
-  status: statuses[o.id] || 'none',
-  skills: o.skills,
-})
-
-// the real sign-in check; null means signed out. Pages still use the mock getMe below until CP-20.
-export async function getSignedInUser() {
-  const res = await fetch('/api/me')
-  if (res.status === 401) return null
-  if (!res.ok) throw new Error(`GET /api/me failed with ${res.status}`)
+// Real calls for the account, sync and opportunities. The CV, Where you stand and delete
+// stay on mock data below until their checkpoints; they keep the same shapes as docs/05-api.md.
+async function request(path, options) {
+  const res = await fetch(path, options)
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.error || `${path} failed with ${res.status}`), { status: res.status })
+  }
   return res.json()
 }
 
-export const getMe = async () => ({
-  email: USER.email,
-  name: USER.name,
-  lastSyncAt: new Date(today() - 2 * 6e4).toISOString(),
-  hasCv: true,
-})
+const send = (method, path, body) =>
+  request(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
-export const getOpportunities = async () => ({ items: OPPS.map(item) })
-
-export const getOpportunity = async id => {
-  const o = OPPS.find(x => x.id === Number(id))
-  return o ? { ...item(o), snippet: o.snippet } : null
+// null means signed out
+export async function getMe() {
+  try {
+    return await request('/api/me')
+  } catch (err) {
+    if (err.status === 401) return null
+    throw err
+  }
 }
 
-export async function updateOpportunity(id, { status, category }) {
-  if (status !== undefined) statuses[id] = status
-  if (category !== undefined) categories[id] = category
-  return getOpportunity(id)
+export const logout = () => send('POST', '/auth/logout')
+export const startSync = () => send('POST', '/api/sync')
+export const getSyncStatus = () => request('/api/sync/status')
+export const getOpportunities = () => request('/api/opportunities')
+
+export async function getOpportunity(id) {
+  try {
+    return await request(`/api/opportunities/${id}`)
+  } catch (err) {
+    if (err.status === 404) return null
+    throw err
+  }
 }
+
+export const updateOpportunity = (id, changes) => send('PATCH', `/api/opportunities/${id}`, changes)
+
+let cv = { fileName: 'zara-ahmed-cv.pdf', uploadedAt: '2026-11-03T10:00:00.000Z', skills: [...CV_SKILLS] }
 
 export const getCv = async () => cv
 
@@ -82,8 +79,6 @@ export async function getStand(month) {
 }
 
 export async function deleteAccount() {
-  Object.keys(statuses).forEach(k => delete statuses[k])
-  Object.keys(categories).forEach(k => delete categories[k])
   cv = { ...cv, skills: [...CV_SKILLS] }
   return { ok: true }
 }

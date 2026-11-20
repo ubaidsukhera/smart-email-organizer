@@ -1,29 +1,55 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { getMe, getOpportunities } from '../api.js'
+import { getMe, getSyncStatus, startSync } from '../api.js'
 
 export function Sync() {
-  const [data, setData] = useState(null)
+  const [email, setEmail] = useState(null)
+  const [status, setStatus] = useState(null)
+  const [result, setResult] = useState(null)
   const [failed, setFailed] = useState(false)
   const navigate = useNavigate()
 
   useEffect(() => {
     document.title = 'Reading your inbox · Opportune'
     let stale = false
-    Promise.all([getMe(), getOpportunities()])
-      .then(([me, opportunities]) => {
-        if (!stale) setData({ email: me.email, count: opportunities.items.length })
+    const readStatus = () =>
+      getSyncStatus()
+        .then(next => { if (!stale) setStatus(next) })
+        .catch(() => {}) // the next poll tries again
+
+    getMe()
+      .then(me => {
+        if (stale) return
+        if (me) setEmail(me.email)
+        else navigate('/', { replace: true })
       })
-      .catch(() => { if (!stale) setFailed(true) })
-    return () => { stale = true }
-  }, [])
+      .catch(() => {})
+    startSync()
+      .then(data => {
+        if (stale) return
+        setResult(data)
+        readStatus()
+      })
+      .catch(err => {
+        if (stale) return
+        if (err.status === 401) navigate(err.message === 'Google sign-in expired' ? '/connect?error=expired' : '/', { replace: true })
+        else setFailed(true)
+      })
+    const timer = setInterval(readStatus, 2000)
+    return () => {
+      stale = true
+      clearInterval(timer)
+    }
+  }, [navigate])
 
   useEffect(() => {
-    if (!data) return
-    const timer = setTimeout(() => navigate('/dashboard', { replace: true }), 4200)
+    if (!result) return
+    const timer = setTimeout(() => navigate('/dashboard', { replace: true }), 1500)
     return () => clearTimeout(timer)
-  }, [data, navigate])
+  }, [result, navigate])
+
+  const found = status && status.stage && status.stage !== 'searching' ? status.found : null
 
   return (
     <div className="center">
@@ -31,18 +57,22 @@ export function Sync() {
         <Link className="wordmark" to="/">opportune</Link>
         <h1 className="connect-title">Reading your inbox</h1>
         <p className="muted">The first time takes a minute or two. After that, only new mail is fetched.</p>
-        <p className="muted note">This preview uses sample data. No Gmail messages are being read.</p>
-        {failed || !data ? (
-          <p className="muted" role="status">{failed ? 'Could not load the preview. Go back and try again.' : 'Loading…'}</p>
+        {failed ? (
+          <p className="muted" role="status">Something went wrong while reading your inbox. Go back and try again.</p>
         ) : (
           <ul className="sync" id="steps">
-            <li className="done">Sample account: {data.email}, read-only</li>
-            <li className="done">{data.count} sample emails from the last 6 months might be opportunities</li>
-            <li className="done">{data.count} sorted into internships, jobs, scholarships, events and other</li>
-            <li className="done">Sample deadlines and apply links ready</li>
+            <li className={email ? 'done' : undefined}>
+              {email ? `Connected to ${email}, read-only` : 'Connecting…'}
+            </li>
+            <li className={found !== null ? 'done' : undefined}>
+              {found !== null ? `${found} emails from the last 2 weeks might be opportunities` : 'Searching your inbox…'}
+            </li>
+            <li className={result ? 'done' : undefined}>
+              {result ? `Saved ${result.added} new emails, ${result.total} in your list` : 'Reading and saving them…'}
+            </li>
           </ul>
         )}
-        {data && <Link className="btn" to="/dashboard">Go to my opportunities</Link>}
+        {result && <Link className="btn" to="/dashboard">Go to my opportunities</Link>}
         {failed && <Link className="btn ghost" to="/connect">Go back</Link>}
       </div>
     </div>

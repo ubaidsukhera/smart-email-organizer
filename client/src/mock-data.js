@@ -1,6 +1,4 @@
 // fake data for the prototype: every organisation here is made up
-export const TODAY = new Date('2026-11-08');
-
 export const USER = { name: 'Zara Ahmed', email: 'zara.ahmed@gmail.com' };
 export const CV_SKILLS = ['Python', 'SQL', 'Statistics', 'Tableau', 'Git', 'Machine Learning', 'Communication'];
 
