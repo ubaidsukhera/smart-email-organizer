@@ -145,7 +145,8 @@ An opportunity is open until its deadline passes; items with no deadline stay op
 
 | Name | What it is |
 |---|---|
-| `MONGODB_URI` | Atlas connection string |
+| `PORT` | Port the server listens on, 3000 locally (the Vite proxy points at it) |
+| `MONGODB_URI` | Atlas connection string, ending in the database name, for example `/opportune` |
 | `GOOGLE_CLIENT_ID` | From Google Cloud, OAuth client |
 | `GOOGLE_CLIENT_SECRET` | From Google Cloud, OAuth client |
 | `GOOGLE_REDIRECT_URI` | `http://localhost:5173/auth/google/callback` locally (the Vite proxy forwards it to the server), the Render URL in production |
