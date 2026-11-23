@@ -40,12 +40,16 @@ smart-email-organizer/
       sync.js             search query, batches of 10, stores snippets, progress, one run per user at a time
       crypto.js           encrypt and decrypt refresh tokens
       requireAuth.js      401 when there is no signed-in session
-      sort.js             keyword and sender rules
+      sort.js             sender rules, keyword rules, then the model; sets category, source, confidence and needsReview
+      embed.js            text to numbers using the static embedding in model/ (planned, CP-27)
+      classify.js         numbers to a type and confidence using weights.json (planned, CP-27)
       extract.js          deadline, organisation, apply link, skills
       skills.js           the skill list and learning resources
       constants.js        categories, statuses, closing-soon and sync windows
+    model/                embedding lookup table, tokenizer and weights.json from training (planned, CP-27)
     scripts/              check-crypto.js and check-models.js, run by hand to check a part; reset.js clears one user's opportunities (development only)
     .env.example          names of the variables, no values
+  training/               Colab notebook that compares sorting methods and writes the model files; no email data in it (planned, CP-26a)
   docs/                   these files
   frontend-prototype/     the finished HTML prototype, kept as a reference until the port is done
 ```
@@ -67,9 +71,9 @@ The browser only ever holds a session cookie. Tokens stay on the server.
 
 ## Sync flow
 
-1. `POST /api/sync` (the Sync page reads progress from `GET /api/sync/status`) loads the user's refresh token and asks Gmail for message IDs matching the search query. The first sync covers 6 months; later syncs start from `lastSyncAt`.
-2. For each new message ID, the server fetches the message, reads the sender, subject, date and text body.
-3. `sort.js` picks a type. A saved sender rule wins; otherwise keyword rules decide.
+1. `POST /api/sync` (the Sync page reads progress from `GET /api/sync/status`) loads the user's refresh token and asks Gmail for message IDs matching the search query. The first sync covers 2 weeks (`SYNC_DAYS`); later syncs start from `lastSyncAt`.
+2. For each new message ID, the server fetches the message, reads the sender, subject, date and text body. (Planned in CP-28b: pass 1 fetches headers, snippet and labels only, and pass 2 fetches the text only for emails sorted as opportunities.) A message that fails to fetch is skipped and logged.
+3. `sort.js` picks a type. A saved sender rule wins; then keyword rules; then the model. Below the confidence threshold the email gets `needsReview: true`.
 4. `extract.js` pulls the deadline, organisation, apply link and skills.
 5. The server saves an Opportunity with these fields and a snippet of about 200 characters, then throws the full text away.
 6. `lastSyncAt` is updated.
@@ -80,7 +84,7 @@ A starting search query, to tune against the labelled set:
 newer_than:14d (internship OR intern OR job OR hiring OR scholarship OR fellowship OR event OR workshop OR "apply by" OR deadline)
 ```
 
-Fetch messages in small batches so the first sync stays near two minutes without hitting Gmail rate limits.
+Fetch messages in small batches so the first sync stays under a minute without hitting Gmail rate limits.
 
 ## Data models
 
@@ -105,7 +109,9 @@ Opportunity {
   snippet: String          // short, never the full email
   receivedAt: Date
   category: 'internship' | 'job' | 'scholarship' | 'event' | 'other'
-  categorySource: 'rule' | 'user'
+  categorySource: 'rule' | 'user' | 'model'   // 'model' comes with CP-27
+  confidence: Number | null                    // model confidence, planned in CP-27
+  needsReview: Boolean                         // true when the model was not sure, planned in CP-27
   deadline: Date | null
   organisation: String | null
   applyLink: String | null
@@ -154,6 +160,7 @@ An opportunity is open until its deadline passes; items with no deadline stay op
 | `GOOGLE_CLIENT_SECRET` | From Google Cloud, OAuth client |
 | `GOOGLE_REDIRECT_URI` | `http://localhost:5173/auth/google/callback` locally (the Vite proxy forwards it to the server), the Render URL in production |
 | `SESSION_SECRET` | A long random string. Each person can use their own |
+| `SYNC_DAYS` | Optional. How many days the first sync reads, default 14. Raise it only to collect more mail for labelling |
 | `TOKEN_KEY` | 32 random bytes as hex (64 characters), for token encryption. Both of us use the same one, because the tokens are saved in the shared database |
 | `NODE_ENV` | `production` on Render |
 

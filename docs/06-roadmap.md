@@ -52,15 +52,21 @@ Progress is reported through `GET /api/sync/status`, which the Sync page polls (
 
 ## Phase 5: sorting
 
-- Label 100 emails from our own inboxes by hand, kept in `local/`, which git ignores.
-- Write keyword and sender rules in `sort.js` and a small script that scores them against the labelled set.
-- Tune until the score reaches 75%.
+The full plan, with the reasons and the alternatives we rejected, is in [12-sorting-plan.md](12-sorting-plan.md).
 
-Done when: the script reports at least 75% correct.
+- Make sync safe against a failed message fetch (CP-25a).
+- Export our stored mail, look at the counts, label at least 200 emails by hand (at least 30 per opportunity type) and lock about 30% as a test set, all kept in `local/`, which git ignores (CP-26).
+- Compare rules only, TF-IDF with logistic regression and static embeddings with logistic regression in a Colab notebook (CP-26a).
+- Build `sort.js` as layers: sender rules, keyword rules, the chosen model, and a "Maybe" flag (CP-27).
+- Score it on the test set (CP-28) and measure memory and time (CP-28a).
 
-Decide then: if rules stall below 75%, try a small free model that runs on the server. Record the choice either way.
+Done when: macro-F1 is at least 0.75 and recall is at least 0.70 for each opportunity type on the test set.
+
+Decide at CP-26 and CP-26a: whether we have enough examples, and whether the model beats rules alone. Record both in `08-decisions.md`.
 
 ## Phase 6: extraction
+
+Before extraction, sync becomes two passes (CP-28b): headers first, and the full text only for emails sorted as opportunities.
 
 - Deadline with `chrono-node`, looking near words like "deadline", "apply by", "last date".
 - Organisation from the sender name or domain, apply link as the first link near "apply" or "register".
