@@ -57,3 +57,31 @@ Choices already made, with the reason for each. Add new ones at the bottom with 
 **Profile "What you are looking for" box left out for now (2026-11-17).** Nothing in the data model or the matching uses it, and a control that does nothing is worse than none. It can come back if it gets a real effect.
 
 **Inline styles become classes (2026-11-17).** The prototype's inline styles are replaced by small classes at the end of `style.css`. The look is unchanged.
+
+## Sorting (2026-11-23)
+
+Details and evidence are in [12-sorting-plan.md](12-sorting-plan.md). These replace "Rules before models for sorting" above, which stays as the earlier decision.
+
+**Layered sorter (2026-11-23).** Sender rules, then keyword rules, then a small trained model, then a "Maybe" bucket for low confidence. Rules stay first because they are exact and free; the model only handles what rules miss. The model is kept only if it beats rules alone on the test set.
+
+**Static embeddings with logistic regression for the model layer (2026-11-23).** It fits Render's free 512 MB and 0.1 CPU, keeps mail on our server, works with a few hundred labels, and in a public benchmark came within about a point of a fully trained MiniLM. TF-IDF with logistic regression is the baseline and the fallback.
+
+**Train offline, serve in Node (2026-11-23).** Training and comparison run in Colab (Python). The server runs only a lookup, an average, a matrix multiply and a threshold from files in `server/model/`. No second service.
+
+**Model files are committed, not downloaded at start (2026-11-23).** Render's free disk is wiped when the service sleeps or restarts, so a download would repeat on every wake-up.
+
+**Data first, with two decision points (2026-11-23).** We export and look at our own mail, label at least 200 emails and lock a test set before comparing methods. A teacher language model and synthetic emails are only considered after that.
+
+**Score with macro-F1 and recall per type, not plain accuracy (2026-11-23).** Most mail is "other", so always answering "other" would look accurate. Targets: macro-F1 at least 0.75 and recall at least 0.70 per opportunity type on a locked test set of at least 100 emails. This replaces the earlier "at least 75% correct".
+
+**No hosted AI services for email text (2026-11-23).** It sends users' mail to a third party, conflicts with Google's rules for Gmail data, and free tiers have tight limits.
+
+**No pooling users' mail into one shared model (2026-11-23).** Training uses our own labelled inboxes. Learning from a user's corrections stays per user, as sender rules.
+
+**"Maybe" is a flag, not a category (2026-11-23).** Low-confidence emails get `needsReview: true` and keep their best-guess type. A correction becomes a sender rule and a labelled example.
+
+**Headers first, full text only for opportunities (2026-11-23).** Gmail charges less for a metadata fetch than a full one, so pass 1 reads headers and snippet and pass 2 reads the text of opportunities only, extracts the fields and discards the text.
+
+**Resuming a sync relies on skipping stored emails (2026-11-23).** Re-running a sync picks up where it stopped. We add error handling per message instead of page tokens and heartbeats.
+
+**Deferred (2026-11-23).** History-ID incremental sync, SetFit, a teacher language model, synthetic emails, and preferences and ranking. Each can be revisited after the first comparison.

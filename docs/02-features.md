@@ -43,12 +43,12 @@ The app will not send email, apply on the user's behalf, share mail data between
 
 | What | Target | How we check |
 |---|---|---|
-| Sorting | At least 75% correct | 100 emails from our own inboxes, labelled by hand, compared with the app's type |
-| Deadlines | Right in at least 60% of emails that state one | The same labelled set |
+| Sorting | Macro-F1 at least 0.75 and recall at least 0.70 for each opportunity type | A locked test set of at least 100 emails from our own inboxes, labelled by hand, compared with the app's type |
+| Deadlines | Right in at least 60% of emails that state one | The same labelled emails |
 | First sync | Under a minute for 2 weeks of mail | Timed on a real account |
 | Skill counts | Match a hand count | 20 emails counted by hand |
 
-Sorting starts with keyword and sender rules. We try a small free model only if the rules miss the 75% target. The labelled emails are real mail, so they stay on our own computers and never go into the repo.
+Sorting uses sender and keyword rules first, then a small trained model for what the rules miss, and a "Maybe" list for uncertain emails (see [12-sorting-plan.md](12-sorting-plan.md)). Plain accuracy is not used because most mail is "other". The labelled emails are real mail, so they stay on our own computers and never go into the repo.
 
 ## Changes made after testing the prototype
 

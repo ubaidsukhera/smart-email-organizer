@@ -101,6 +101,8 @@ The client works out closing soon (a deadline within 7 days) and the skills matc
   "organisation": "Kohsar Analytics",
   "category": "internship",
   "categorySource": "rule",
+  "confidence": null,
+  "needsReview": false,
   "deadline": "2026-11-12T00:00:00.000Z",
   "applyLink": "https://kohsar.example/apply",
   "gmailLink": "https://mail.google.com/mail/?authuser=student%40example.com#all/18c2f0a1b2c3d4e5",
