@@ -2,7 +2,7 @@ import { Opportunity } from '../models/Opportunity.js'
 import { User } from '../models/User.js'
 import { BATCH_SIZE, SNIPPET_LENGTH, SYNC_DAYS, SYNC_TERMS } from './constants.js'
 import { decrypt } from './crypto.js'
-import { fetchMessage, gmailFor, listMessageIds } from './google.js'
+import { fetchMessage, gmailFor, isTokenExpired, listMessageIds } from './google.js'
 
 const running = new Map()
 
@@ -30,8 +30,18 @@ async function run(user) {
   const known = new Set(await Opportunity.find({ userId: user._id, gmailId: { $in: ids } }).distinct('gmailId'))
   const fresh = ids.filter(id => !known.has(id))
   let stored = 0
+  let failed = 0
   for (let i = 0; i < fresh.length; i += BATCH_SIZE) {
-    const messages = await Promise.all(fresh.slice(i, i + BATCH_SIZE).map(id => fetchMessage(gmail, id)))
+    const results = await Promise.allSettled(fresh.slice(i, i + BATCH_SIZE).map(id => fetchMessage(gmail, id)))
+    const messages = []
+    for (const result of results) {
+      if (result.status === 'fulfilled') messages.push(result.value)
+      else if (isTokenExpired(result.reason)) throw result.reason // every later fetch would fail too
+      else {
+        failed++ // skip this one; log only the code and message, never the email
+        console.error('[sync/message]', result.reason?.code, result.reason?.message)
+      }
+    }
     // only the short snippet is kept; the full text is dropped when this loop moves on
     await Opportunity.insertMany(
       messages.map(m => ({
@@ -48,9 +58,12 @@ async function run(user) {
     await progress(user, 'reading', { stored })
   }
 
-  const lastSyncAt = new Date()
-  await User.updateOne({ _id: user._id }, { $set: { syncStage: 'done', lastSyncAt } })
-  return { added: stored, total: await Opportunity.countDocuments({ userId: user._id }), lastSyncAt }
+  // if any message failed, keep the old lastSyncAt so the next sync looks at the same days again (stored ones are skipped)
+  const set = { syncStage: 'done' }
+  if (!failed) set.lastSyncAt = new Date()
+  await User.updateOne({ _id: user._id }, { $set: set })
+  const total = await Opportunity.countDocuments({ userId: user._id })
+  return { added: stored, failed, total, lastSyncAt: set.lastSyncAt ?? user.lastSyncAt ?? null }
 }
 
 // a second request while one is running (a double click, a page reload) waits for the same run

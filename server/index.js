@@ -9,6 +9,9 @@ import { authRoutes } from './routes/auth.js'
 import { opportunityRoutes } from './routes/opportunities.js'
 import { syncRoutes } from './routes/sync.js'
 
+// a stray failed promise is logged (code and message only) instead of stopping the server
+process.on('unhandledRejection', err => console.error('[server] unhandled', err?.code, err?.message))
+
 const port = process.env.PORT || 3000
 const production = process.env.NODE_ENV === 'production'
 

@@ -160,6 +160,7 @@ An opportunity is open until its deadline passes; items with no deadline stay op
 | `GOOGLE_CLIENT_SECRET` | From Google Cloud, OAuth client |
 | `GOOGLE_REDIRECT_URI` | `http://localhost:5173/auth/google/callback` locally (the Vite proxy forwards it to the server), the Render URL in production |
 | `SESSION_SECRET` | A long random string. Each person can use their own |
+| `SYNC_DAYS` | Optional. How many days the first sync reads, default 14. Raise it only to collect more mail for labelling |
 | `TOKEN_KEY` | 32 random bytes as hex (64 characters), for token encryption. Both of us use the same one, because the tokens are saved in the shared database |
 | `NODE_ENV` | `production` on Render |
 
