@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label emails</title>
+<style>
+  body { margin: 0; font: 16px/1.5 Arial, sans-serif; background: #F7FAFC; color: #293241; }
+  header { display: flex; gap: 16px; align-items: center; padding: 12px 24px; background: #fff; border-bottom: 1px solid #DCE3EA; }
+  header b { flex: 1; font-size: 18px; }
+  main { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+  #card { background: #fff; border: 1px solid #DCE3EA; border-radius: 10px; padding: 20px 24px; cursor: grab; min-height: 150px; }
+  #card h2 { margin: 8px 0; font-size: 22px; overflow-wrap: anywhere; }
+  #card p { margin: 0; color: #5B6575; overflow-wrap: anywhere; }
+  .meta { font-size: 14px; color: #5B6575; }
+  .chip { display: inline-block; padding: 1px 10px; margin-right: 6px; border-radius: 12px; background: #E0FBFC; font-size: 13px; color: #293241; }
+  #buckets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0; }
+  .bucket { border: 2px dashed #98C1D9; background: #fff; border-radius: 10px; padding: 14px 6px; font: inherit; cursor: pointer; color: #293241; }
+  .bucket:hover, .bucket.over { background: #E0FBFC; border-color: #3D5A80; }
+  .bucket small { display: block; color: #5B6575; font-size: 13px; }
+  .bar { height: 4px; background: #DCE3EA; border-radius: 2px; margin-top: 6px; }
+  .bar i { display: block; height: 4px; background: #3D5A80; border-radius: 2px; max-width: 100%; }
+  .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  button.plain { font: inherit; padding: 6px 14px; border: 1px solid #3D5A80; background: #fff; color: #3D5A80; border-radius: 8px; cursor: pointer; }
+  button.plain.primary { background: #3D5A80; color: #fff; }
+  #out { white-space: pre-wrap; background: #fff; border: 1px solid #DCE3EA; border-radius: 8px; padding: 10px 14px; margin-top: 16px; display: none; }
+  @media (max-width: 600px) { #buckets { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <b>Label emails</b>
+  <span id="progress"></span>
+  <button class="plain primary" id="lock">Lock test set</button>
+</header>
+<main>
+  <div id="card" draggable="true"></div>
+  <div id="buckets"></div>
+  <div class="row">
+    <label><input type="checkbox" id="similar"> Apply to <span id="n">0</span> similar (A)</label>
+    <button class="plain" id="undo">Undo (Z)</button>
+    <button class="plain" id="private">Private, leave out (X)</button>
+  </div>
+  <div id="out"></div>
+</main>
+<script>
+const TYPES = [['internship', 'Internship'], ['job', 'Job'], ['scholarship', 'Scholarship'], ['event', 'Event'], ['other', 'Other']]
+const GOAL = 30 // examples wanted for each opportunity type
+let mails = []
+let labels = {}
+const history = [] // each entry is the list of ids one click labelled, so Undo can take it back
+const $ = id => document.getElementById(id)
+
+// emails count as "similar" when the sender and the subject (without numbers) match
+const sender = m => (m.from.match(/[^<>\s]+@[^<>\s]+/)?.[0] || m.from).toLowerCase()
+const groupKey = m => sender(m) + '|' + m.subject.toLowerCase().replace(/[\d\W_]+/g, ' ').trim()
+const current = () => mails.find(m => !labels[m.id])
+const similar = () => mails.filter(m => !labels[m.id] && groupKey(m) === groupKey(current()))
+
+function render() {
+  const m = current()
+  const done = Object.keys(labels).length
+  $('progress').textContent = `${done} of ${mails.length} labelled`
+  $('card').textContent = ''
+  if (m) {
+    const add = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; $('card').append(e); return e }
+    add('div', `${m.from}  ·  ${new Date(m.receivedAt).toDateString()}`, 'meta')
+    add('h2', m.subject || '(no subject)')
+    add('p', m.snippet)
+    const chips = add('div', '', 'meta')
+    chips.style.marginTop = '12px'
+    for (const text of [`Gmail: ${m.gmailCategory}`, m.inQuery ? 'Matched our search' : 'Not matched by our search']) {
+      const chip = document.createElement('span')
+      chip.className = 'chip'
+      chip.textContent = text
+      chips.append(chip)
+    }
+    $('n').textContent = similar().length
+  } else {
+    $('card').textContent = 'All emails are labelled. Press "Lock test set".'
+    $('n').textContent = 0
+  }
+  $('buckets').textContent = ''
+  TYPES.forEach(([type, name], i) => {
+    const count = Object.values(labels).filter(v => v === type).length
+    const b = document.createElement('button')
+    b.className = 'bucket'
+    b.dataset.type = type
+    b.innerHTML = `<b></b><small></small><div class="bar"><i></i></div>`
+    b.querySelector('b').textContent = `${i + 1}  ${name}`
+    b.querySelector('small').textContent = type === 'other' ? `${count}` : `${count} / ${GOAL}`
+    b.querySelector('i').style.width = type === 'other' ? '0' : `${(count / GOAL) * 100}%`
+    b.onclick = () => label(type)
+    b.ondragover = e => { e.preventDefault(); b.classList.add('over') }
+    b.ondragleave = () => b.classList.remove('over')
+    b.ondrop = e => { e.preventDefault(); b.classList.remove('over'); label(type) }
+    $('buckets').append(b)
+  })
+}
+
+async function save(ids, type) {
+  await fetch('/api/label', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, type }) })
+}
+
+async function label(type) {
+  if (!current()) return
+  const ids = $('similar').checked ? similar().map(m => m.id) : [current().id]
+  for (const id of ids) labels[id] = type
+  history.push(ids)
+  render()
+  await save(ids, type)
+}
+
+async function undo() {
+  const ids = history.pop()
+  if (!ids) return
+  for (const id of ids) delete labels[id]
+  render()
+  await save(ids, null)
+}
+
+$('undo').onclick = undo
+$('private').onclick = () => label('private')
+$('lock').onclick = async () => {
+  const r = await (await fetch('/api/lock', { method: 'POST' })).json()
+  const lines = TYPES.map(([type, name]) => `${name}: ${r.counts[type].train} train, ${r.counts[type].test} test`)
+  const short = TYPES.slice(0, 4).filter(([type]) => r.counts[type].train + r.counts[type].test < GOAL).map(([, name]) => name)
+  $('out').textContent = `Saved ${r.saved} labelled emails to local/labelled.json\n${lines.join('\n')}` + (short.length ? `\nBelow ${GOAL}: ${short.join(', ')}` : '')
+  $('out').style.display = 'block'
+}
+$('card').ondragstart = e => e.dataTransfer?.setData('text/plain', current()?.id || '')
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  const k = e.key.toLowerCase()
+  if (/^[1-5]$/.test(k)) label(TYPES[Number(k) - 1][0])
+  else if (k === 'z') undo()
+  else if (k === 'x') label('private')
+  else if (k === 'a') { $('similar').checked = !$('similar').checked }
+})
+
+fetch('/api/data').then(r => r.json()).then(data => { mails = data.mails; labels = data.labels; render() })
+</script>
+</body>
+</html>

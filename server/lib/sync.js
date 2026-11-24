@@ -13,7 +13,7 @@ function searchQuery(user) {
 }
 
 const domainOf = from => from.match(/@([^>\s]+)/)?.[1].toLowerCase() || ''
-const snippetOf = text => text.replace(/\s+/g, ' ').trim().slice(0, SNIPPET_LENGTH)
+export const snippetOf = text => text.replace(/\s+/g, ' ').trim().slice(0, SNIPPET_LENGTH)
 
 async function progress(user, stage, counts = {}) {
   const set = { syncStage: stage }

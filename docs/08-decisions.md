@@ -85,3 +85,13 @@ Details and evidence are in [12-sorting-plan.md](12-sorting-plan.md). These repl
 **Resuming a sync relies on skipping stored emails (2026-11-23).** Re-running a sync picks up where it stopped. We add error handling per message instead of page tokens and heartbeats.
 
 **Deferred (2026-11-23).** History-ID incremental sync, SetFit, a teacher language model, synthetic emails, and preferences and ranking. Each can be revisited after the first comparison.
+
+**Labelling by a local page, not a spreadsheet (2026-11-23).** A click, key or drag per email takes seconds, against minutes in a spreadsheet, and it resumes where we stopped. It is a one-off tool for one computer: it binds to 127.0.0.1, refuses to run in production, and keeps mail and labels only in `local/`. It adds no route to the app and nothing to the database.
+
+**Label mail our search misses too (2026-11-23).** The labelling pull reads all mail from the last 90 days, not only the keyword matches, because the search query is itself a filter and could be losing real opportunities. It keeps every match and 100 random others, so we can measure that loss.
+
+**Decision point A: go with the labelled set as it is (2026-11-24).** 425 emails from two inboxes, 296 for training and 129 locked as the test set (job 55, internship 35, event 72, scholarship 14, other 249). No further collecting before the comparison.
+
+**Types with too few examples use keyword rules only (2026-11-24).** Scholarship has 14 labelled emails and 5 test rows, too few to train or score a model on. In our mail the word is almost always in the subject, so keyword rules cover it. The report shows scholarship as too few test rows to measure.
+
+**Incomplete email text is a known problem (2026-11-24).** Some emails are fetched with only their first lines and not the body. It is logged as CP-26b and must be fixed before the comparison, because the sorter and the extraction both need the real text.
