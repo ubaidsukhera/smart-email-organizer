@@ -37,15 +37,15 @@ export function gmailFor(refreshToken) {
 export const isTokenExpired = err =>
   err?.response?.data?.error === 'invalid_grant' || err?.message?.includes('invalid_grant') || err?.code === 401
 
-export async function listMessageIds(gmail, query) {
+export async function listMessageIds(gmail, query, max = MAX_MESSAGES) {
   const ids = []
   let pageToken
   do {
     const { data } = await gmail.users.messages.list({ userId: 'me', q: query, maxResults: 100, pageToken })
     ids.push(...(data.messages || []).map(message => message.id))
     pageToken = data.nextPageToken
-  } while (pageToken && ids.length < MAX_MESSAGES)
-  return ids.slice(0, MAX_MESSAGES)
+  } while (pageToken && ids.length < max)
+  return ids.slice(0, max)
 }
 
 const decode = data => Buffer.from(data, 'base64url').toString('utf8')
@@ -72,5 +72,6 @@ export async function fetchMessage(gmail, id) {
     subject: header('subject'),
     receivedAt: new Date(Number(data.internalDate)),
     text: bodyText(data.payload),
+    labels: data.labelIds || [],
   }
 }

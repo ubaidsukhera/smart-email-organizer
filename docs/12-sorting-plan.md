@@ -67,6 +67,10 @@ sync.js  ->  sort.js  ->  1 sender rule
 | Preferences and ranking | Later run, after sorting and extraction work |
 | Keep the free server awake with a pinger | Rejected |
 
+## Labelling
+
+Labelling is a one-off job on one computer, done with a small local page and not a spreadsheet. `server/scripts/label/pull.js` reads about 90 days of mail into `local/mails.json`: every email our search finds, plus 100 random ones it does not. The random ones show how many real opportunities the search itself misses. `label.js` serves a page at `localhost:4000` where each email is labelled with a click, a key (1 to 5) or a drag onto a bucket. A private key leaves an email out. The Lock button saves about 30% of each type as a test set and keeps that choice on later runs. The mail and labels live only in `local/`, which git ignores, and nothing is stored in the database.
+
 ## How we measure it
 
 Plain accuracy is the wrong score, because most mail is "other" and a sorter that always says "other" would look good. We use:
@@ -79,6 +83,8 @@ Targets (proposed, not yet measured on our mail): macro-F1 of at least 0.75 and 
 
 The labelled emails are real mail. They stay in `local/` (ignored by git) and never go in the repo. Do not pool different users' mail into one shared model; training uses our own labelled inboxes only.
 
+Result (2026-11-24): 425 emails labelled from two inboxes and locked, 296 for training and 129 for testing (job 55, internship 35, event 72, scholarship 14, other 249). Scholarship stays below 30 and goes to keyword rules (decision point A). Some emails were fetched with only their first lines, which is logged as CP-26b.
+
 ## Plan and checkpoints
 
 Data first, with two decision points before anything expensive.
@@ -86,8 +92,9 @@ Data first, with two decision points before anything expensive.
 | Checkpoint | What | By hand? | Estimate |
 |---|---|---|---|
 | CP-25a | Safe sync: a failed message fetch is skipped; longer window only for labelling | No | 1 to 2 h |
-| CP-26 | Export, look at the counts, label at least 200 emails (30 or more per opportunity type), lock about 30% as the test set | **Yes: labelling** | export 1 h, labelling 1.5 to 3 h |
-| Decision point A | Enough examples? If a type is too rare: collect more weeks, add a second inbox with its owner's consent, or add synthetic examples | **Yes: decide together** | 15 min |
+| CP-26 | One-off labelling tool (pull mail, labelling page, locked test set), then label at least 200 emails (30 or more per opportunity type) | **Yes: labelling** | build about 4 h, labelling 30 to 45 min |
+| Decision point A | Enough examples? Done 2026-11-24: go with 425 labelled emails; scholarship uses keyword rules only | **Yes: decide together** | done |
+| CP-26b | Fix emails fetched with only their first lines; measure how many are affected; re-read the labelled emails' text | No | 2 to 3 h |
 | CP-26a | Comparison notebook in `training/`, run in Colab | **Yes: run in Colab** | write 3 to 4 h, run 30 min |
 | Decision point B | Pick the winner. Decide if a teacher model or synthetic data is needed, and whether the model beats rules at all | **Yes: decide together** | 30 min |
 | CP-27 | `sort.js`, `embed.js`, `classify.js`, weights in `server/model/`, wired into sync | No | 4 to 6 h |
@@ -98,13 +105,13 @@ Data first, with two decision points before anything expensive.
 | CP-31a | Optional: requirement lines, after seeing real emails | No | 2 to 3 h |
 | CP-38 | The "Maybe" list and one-tap correction that saves a sender rule | No | 2 to 3 h |
 
-Overall: about 25 to 35 hours of build time and roughly 1.5 to 2 weeks on the calendar, mostly depending on when the labelling is done. These are estimates.
+Overall: about 25 to 35 hours (CP-26b adds 2 to 3) of build time and roughly 1.5 to 2 weeks on the calendar, mostly depending on when the labelling is done. These are estimates.
 
 What can slip: decision point A may add days if examples are scarce; a model that does not fit the server's memory means switching to the TF-IDF fallback (about half a day); if rules alone are good enough, CP-26a and the model part of CP-27 shrink or are skipped.
 
 ## What needs a person
 
-- Label the emails (CP-26) and keep the test rows untouched.
+- Label the emails (CP-26) on the local page, a click or key per email, and keep the test rows untouched.
 - Run the Colab notebook (CP-26a) with a Google account that has the labelled file; do not upload it anywhere else.
 - Take part in decision points A and B.
 - Run the memory and time check on a laptop (CP-28a) and later on Render.
@@ -131,6 +138,7 @@ Sorting and extraction are separate. Extraction runs only on emails sorted as op
 | Confidently wrong on new senders | Tune the "Maybe" threshold for recall; corrections become sender rules |
 | Labelled emails leak into the repo | They live in `local/`, which is ignored. Only `weights.json` and the model files are committed |
 | Google's rules on Gmail data | No pooling of users' mail into a shared model |
+| Email text arrives incomplete (only the first lines) | CP-26b: measure it, prefer the fuller of the plain and HTML parts, re-read the labelled emails |
 | The server sleeps mid-sync | A re-run skips stored emails, so it picks up where it stopped |
 
 ## Later

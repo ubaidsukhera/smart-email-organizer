@@ -47,7 +47,7 @@ smart-email-organizer/
       skills.js           the skill list and learning resources
       constants.js        categories, statuses, closing-soon and sync windows
     model/                embedding lookup table, tokenizer and weights.json from training (planned, CP-27)
-    scripts/              check-crypto.js and check-models.js, run by hand to check a part; reset.js clears one user's opportunities (development only)
+    scripts/              check-crypto.js and check-models.js, run by hand to check a part; reset.js clears one user's opportunities (development only); label/ holds the one-off labelling tool (pull.js, label.js, label.html), run by hand and never in production
     .env.example          names of the variables, no values
   training/               Colab notebook that compares sorting methods and writes the model files; no email data in it (planned, CP-26a)
   docs/                   these files
