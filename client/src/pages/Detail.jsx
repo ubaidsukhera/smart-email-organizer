@@ -1,31 +1,41 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { getCv, getOpportunity, updateOpportunity } from '../api.js'
+import { getCv, getOpportunity, getOpportunityEmail, updateOpportunity } from '../api.js'
 import { Due } from '../components/Due.jsx'
 import { Shell } from '../components/Shell.jsx'
 import { CATEGORIES, CATEGORY_LABELS, STATUS_LABELS } from '../constants.js'
 import { fmt } from '../dates.js'
 import { toast } from '../toast.js'
 
+// web addresses in the email text become links; split with a capture group puts them at the odd places
+const WEB = /(https?:\/\/[^\s<>"')\]]+)/
+const Linked = ({ text }) =>
+  text.split(WEB).map((part, i) => (i % 2 ? <a key={i} href={part} target="_blank" rel="noreferrer">{part}</a> : part))
+
 export function Detail() {
   const { id } = useParams()
   const [opp, setOpp] = useState(undefined)
   const [mySkills, setMySkills] = useState([])
+  const [email, setEmail] = useState(undefined) // the full email, read from Gmail; null if that failed
+  const [showNote, setShowNote] = useState(false)
 
   useEffect(() => {
     getOpportunity(id).then(setOpp).catch(() => setOpp(null))
     getCv().then(cv => setMySkills(cv.skills)).catch(() => setMySkills([]))
+    getOpportunityEmail(id).then(setEmail).catch(() => setEmail(null))
   }, [id])
 
   useEffect(() => {
     if (opp) document.title = `${opp.subject} · Opportune`
   }, [opp])
 
+  // message can be a function of the saved result, which says whether a sender rule was saved
   async function save(changes, message) {
     try {
-      setOpp(await updateOpportunity(id, changes))
-      toast(message)
+      const saved = await updateOpportunity(id, changes)
+      setOpp(saved)
+      toast(typeof message === 'function' ? message(saved) : message)
     } catch (err) {
       console.error('[detail/save]', err)
       toast('Could not save that change. Try again.')
@@ -52,17 +62,37 @@ export function Detail() {
           <div>
             <h1>{opp.subject}</h1>
             <p className="muted">{opp.organisation}</p>
-            <button className="btn" onClick={() => toast(`This opens ${opp.organisation}'s own application page`)}>
-              Apply on their site
-            </button>{' '}
-            <button className="btn ghost" onClick={() => toast('This opens the original email in Gmail')}>
-              Open the original email
-            </button>
+            {opp.applyLink
+              ? <a className="btn" href={opp.applyLink} target="_blank" rel="noreferrer">Apply on their site</a>
+              : <a className="btn" href={opp.gmailLink} target="_blank" rel="noreferrer">Apply as the email says</a>}{' '}
+            {opp.applyLink && <a className="btn ghost" href={opp.gmailLink} target="_blank" rel="noreferrer">Open the original email</a>}
+            {opp.howToApply && <p className="muted">{opp.howToApply}</p>}
           </div>
+          {opp.needsReview && (
+            <div className="box">
+              <h2>Not sure about the type</h2>
+              <p className="muted">We sorted this as {CATEGORY_LABELS[opp.category].toLowerCase()}, but not with much confidence. Confirm it, or change the type on the right.</p>
+              <button className="btn" onClick={() => save({ category: opp.category }, 'Thanks, confirmed')}>Yes, that is right</button>
+            </div>
+          )}
           <div className="box">
-            <h2>From the email</h2>
-            <p className="quote">{opp.snippet}</p>
-            <p className="muted note">We keep this short snippet only, never the full email.</p>
+            <h2>The email</h2>
+            {email?.note && (
+              <p className="muted">
+                Forwarded by {opp.from.replace(/<.*>/, '').trim() || opp.from}{' '}
+                <button className="btn ghost" onClick={() => setShowNote(!showNote)}>{showNote ? 'Hide their note' : 'Show their note'}</button>
+              </p>
+            )}
+            {showNote && email?.note && <p className="quote mail">{email.note}</p>}
+            {email?.originalFrom && <p className="muted">From {email.originalFrom}</p>}
+            {email ? <p className="mail"><Linked text={email.message} /></p> : <p className="quote">{opp.snippet}</p>}
+            <p className="muted note">
+              {email === undefined
+                ? 'Loading the full email…'
+                : email === null
+                  ? 'Could not read the full email from Gmail, so this is the short snippet we keep.'
+                  : 'Read from Gmail just now. Opportune keeps only a short snippet.'}
+            </p>
           </div>
           <div className="box">
             <h2>Skills it asks for</h2>
@@ -113,7 +143,9 @@ export function Detail() {
               value={opp.category}
               onChange={e => save(
                 { category: e.target.value },
-                `Saved. Future mail from ${opp.organisation} will be sorted as ${CATEGORY_LABELS[e.target.value].toLowerCase()}.`,
+                saved => saved.ruleSaved
+                  ? `Saved. Future mail from this sender will be sorted as ${CATEGORY_LABELS[e.target.value].toLowerCase()}.`
+                  : 'Saved for this email. This sender sends different kinds of mail, so no rule was made.',
               )}
             >
               {CATEGORIES.map(c => <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>)}

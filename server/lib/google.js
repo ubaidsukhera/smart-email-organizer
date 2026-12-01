@@ -24,7 +24,7 @@ export async function profileFromCode(code) {
   const { tokens } = await client.getToken(code)
   client.setCredentials(tokens)
   const { data } = await google.oauth2({ version: 'v2', auth: client }).userinfo.get()
-  return { refreshToken: tokens.refresh_token, profile: data }
+  return { refreshToken: tokens.refresh_token, scope: tokens.scope || '', profile: data }
 }
 
 export function gmailFor(refreshToken) {
@@ -50,17 +50,51 @@ export async function listMessageIds(gmail, query, max = MAX_MESSAGES) {
 
 const decode = data => Buffer.from(data, 'base64url').toString('utf8')
 
-// first plain-text part wins; an html-only email falls back to its text without tags
-function bodyText(part) {
-  if (part.mimeType === 'text/plain' && part.body?.data) return decode(part.body.data)
-  for (const child of part.parts || []) {
-    const text = bodyText(child)
-    if (text) return text
+// the text of every part of one type
+const partsOf = (part, type) =>
+  [...(part.mimeType === type && part.body?.data ? [decode(part.body.data)] : []), ...(part.parts || []).flatMap(p => partsOf(p, type))]
+
+// block tags become blank lines, so each paragraph or list item stays separate ("How to apply: ...")
+const withoutTags = html =>
+  html.replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|tr|h\d)>/gi, '\n\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+
+// for reading: a link becomes "its words (its address)", so it is not lost when the tags go
+const showLinks = html =>
+  html.replace(/<a\b[^>]*?href=["'](https?:[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (all, url, label) => {
+    const words = withoutTags(label).trim()
+    const address = url.replace(/&amp;/g, '&')
+    return !words || words === address ? ` ${address} ` : `${words} (${address})`
+  })
+
+// plain text is used, unless it is a stub and the html part holds much more
+function bodyText(payload, prepare = html => html) {
+  const plain = partsOf(payload, 'text/plain').join('\n')
+  const html = withoutTags(prepare(partsOf(payload, 'text/html').join('\n')))
+  const size = text => text.replace(/\s+/g, ' ').trim().length
+  return size(html) > 2 * size(plain) ? html : plain
+}
+
+// every link with the words around it: an anchor's own text plus the text just before it, or for plain text the words before
+function linksOf(payload) {
+  const links = []
+  for (const html of partsOf(payload, 'text/html')) {
+    for (const found of html.matchAll(/<a\b[^>]*?href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+      const before = withoutTags(html.slice(Math.max(0, found.index - 600), found.index)).replace(/\s+/g, ' ').slice(-80)
+      links.push({ url: found[1].replace(/&amp;/g, '&'), label: `${before} ${withoutTags(found[2])}` })
+    }
   }
-  if (part.mimeType === 'text/html' && part.body?.data) {
-    return decode(part.body.data).replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+  for (const text of partsOf(payload, 'text/plain')) {
+    for (const found of text.matchAll(/https?:\/\/[^\s<>"')\]]+/g)) {
+      links.push({ url: found[0], label: text.slice(Math.max(0, found.index - 80), found.index) })
+    }
   }
-  return ''
+  return links.filter(link => /^(https?:\/\/|mailto:)/i.test(link.url))
+}
+
+// the whole email for reading on the detail page: fetched when it is opened, never stored
+export async function readEmail(gmail, id) {
+  const { data } = await gmail.users.messages.get({ userId: 'me', id, format: 'full' })
+  return bodyText(data.payload, showLinks)
 }
 
 export async function fetchMessage(gmail, id) {
@@ -72,6 +106,7 @@ export async function fetchMessage(gmail, id) {
     subject: header('subject'),
     receivedAt: new Date(Number(data.internalDate)),
     text: bodyText(data.payload),
+    links: linksOf(data.payload),
     labels: data.labelIds || [],
   }
 }

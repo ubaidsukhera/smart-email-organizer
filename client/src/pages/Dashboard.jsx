@@ -15,6 +15,7 @@ const TABS = [
   ['scholarship', 'Scholarships'],
   ['event', 'Events'],
   ['other', 'Other'],
+  ['maybe', 'Maybe'],
   ['foryou', 'For you'],
 ]
 
@@ -47,7 +48,8 @@ export function Dashboard() {
 
   const open = items.filter(o => !o.deadline || daysLeft(o.deadline) >= 0)
   const fit = o => o.skills.filter(s => mySkills.includes(s)).length
-  const inTab = (o, t) => t === 'all' || (t === 'foryou' ? fit(o) > 0 : o.category === t)
+  // Maybe: the model was not sure of the type; opening one lets you confirm or change it
+  const inTab = (o, t) => t === 'all' || (t === 'foryou' ? fit(o) > 0 : t === 'maybe' ? o.needsReview : o.category === t)
 
   const q = query.trim().toLowerCase()
   const list = open.filter(o => inTab(o, tab) && `${o.subject}${o.organisation}${o.skills}`.toLowerCase().includes(q))

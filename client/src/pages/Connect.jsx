@@ -5,6 +5,7 @@ const MESSAGES = {
   cancelled: 'Google sign-in was cancelled. You can try again when you are ready.',
   failed: 'Google sign-in did not finish. Please try again.',
   expired: 'Your Google sign-in has expired. Sign in again to keep reading your mail.',
+  gmail: 'Opportune needs permission to read your Gmail. Sign in again and tick the box for reading your email.',
 }
 
 export function Connect() {

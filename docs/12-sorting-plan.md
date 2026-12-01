@@ -9,17 +9,17 @@ A **layered sorter**. Cheap exact rules decide what they can. A small trained mo
 1. **Sender rules.** A saved rule for the sender (including the user's own corrections) wins.
 2. **Keyword rules.** A short list of strong phrases settles obvious cases.
 3. **Model.** A static embedding turns the text into 256 numbers, and a logistic regression turns those into a type and a confidence.
-4. **Safety net.** Below the confidence threshold (about 0.6, tuned on the test set), the email is saved with its best guess and `needsReview: true`.
+4. **Safety net.** Below the confidence level (chosen by cross-validation on the training rows, as the lowest level at which 90% of the answers above it are right), the email is saved with its best guess and `needsReview: true`.
 
 Layers 1 and 2 are the rules we already planned. Layer 3 is only kept if the comparison below shows it beats rules alone on emails it has not seen.
 
 ## How it fits the stack
 
-- **Training happens offline**, in a Google Colab notebook (free T4 GPU) in `training/`. No email data goes in the repo.
+- **Training happens offline**, in Google Colab notebooks in `training/` (a CPU runtime is enough). No email data goes in the repo.
 - **The server only runs the result.** `server/model/` holds the embedding lookup table, its tokenizer and `weights.json`. They are loaded once at start and used by `server/lib/embed.js` (text to numbers) and `server/lib/classify.js` (numbers to type), both called from `sort.js`.
 - **Sorting runs during sync**, not when a page loads. The React app only reads the saved fields.
 - **The model files are committed**, not downloaded at start, because Render's free disk is wiped whenever the service sleeps or restarts.
-- If the static model does not fit in the server's memory, `embed.js` is swapped for TF-IDF (word counts from a saved vocabulary) with the same classifier. Nothing above it changes.
+- If the static model cannot run in Node or does not fit in memory, `sort.js` falls back to keyword rules alone (decision point B dropped TF-IDF as the fallback, because it did not carry over to a second inbox). The server keeps running without the model files.
 
 ```
 sync.js  ->  sort.js  ->  1 sender rule
@@ -96,8 +96,8 @@ Data first, with two decision points before anything expensive.
 | Decision point A | Enough examples? Done 2026-11-24: go with 425 labelled emails; scholarship uses keyword rules only | **Yes: decide together** | done |
 | CP-26b | Fix emails fetched with only their first lines; measure how many are affected; re-read the labelled emails' text | No | 2 to 3 h |
 | CP-26a | Comparison notebook in `training/`, run in Colab | **Yes: run in Colab** | write 3 to 4 h, run 30 min |
-| Decision point B | Pick the winner. Decide if a teacher model or synthetic data is needed, and whether the model beats rules at all | **Yes: decide together** | 30 min |
-| CP-27 | `sort.js`, `embed.js`, `classify.js`, weights in `server/model/`, wired into sync | No | 4 to 6 h |
+| Decision point B | Done 2026-12-01: static embeddings + logistic regression. Pick the winner. Decide if a teacher model or synthetic data is needed, and whether the model beats rules at all | **Yes: decide together** | 30 min |
+| CP-27 | Export notebook, `sort.js`, `embed.js`, `classify.js`, files in `server/model/`, wired into sync | **Yes: run the export notebook in Colab** | built 2026-12-01 |
 | CP-28 | Score on the test set against the targets | No | 1 h |
 | CP-28a | Memory and time during a sync, on a laptop (and again on Render in CP-43) | **Yes: run on your machine** | 1 h |
 | CP-28b | Two-pass sync: headers first, full text only for opportunities | No | 3 to 4 h |
@@ -119,13 +119,14 @@ What can slip: decision point A may add days if examples are scarce; a model tha
 
 ## Extraction after sorting
 
-Sorting and extraction are separate. Extraction runs only on emails sorted as opportunities, on the full text in pass 2, and then the text is discarded.
+Sorting and extraction are separate. Sorting uses the stored snippet (what the model was trained on); extraction then runs on the full text of emails sorted as opportunities, in the same pass, and the text is discarded. The planned two-pass sync was dropped (see `08-decisions.md`).
 
 | Field | How | Needs a model? |
 |---|---|---|
-| Deadline | `chrono-node` finds dates; a rule prefers dates near "deadline", "apply by", "closes on" | No |
-| Organisation | The sender's display name and domain, with the signature as a backup | No |
-| Apply link | A regular expression finds links; one near "apply" or "register" wins | No |
+| Deadline | `chrono-node` (day before month) finds dates with a known day; one with a cue such as "deadline" or "apply by" just before it wins; for events, else the first coming date; dates in the past are ignored | No |
+| Organisation | The main word of the sender's domain (Indeed, NUST, SEECS); for personal mail such as Gmail, the sender's name | No |
+| Apply link | Links from the HTML anchors (with the words just before them) and the plain text; only a web link the email presents as the way to apply (its words or address say apply, register or form); a link that is merely present, such as a homepage, is never used. With no such link, the button opens the original email | No |
+| How to apply | The email's own words about applying ("How to apply: send your CV to ..."), wrapped lines joined and a heading's short list included, at most 300 characters, shown under the apply button | No |
 | Skills | Match the text against the skill list in `skills.js` | No |
 | Requirements | Keep the lines after cues such as "requirements" or "eligibility" | Not at first. A small sentence classifier may be compared later |
 

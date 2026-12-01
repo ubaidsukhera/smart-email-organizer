@@ -1,9 +1,11 @@
+import './lib/dns.js'
 import MongoStore from 'connect-mongo'
 import express from 'express'
 import session from 'express-session'
 import mongoose from 'mongoose'
 
 import { requireAuth } from './lib/requireAuth.js'
+import { SenderRule } from './models/SenderRule.js'
 import { accountRoutes } from './routes/account.js'
 import { authRoutes } from './routes/auth.js'
 import { opportunityRoutes } from './routes/opportunities.js'
@@ -33,6 +35,8 @@ for (const name of required) {
 try {
   await mongoose.connect(process.env.MONGODB_URI)
   console.log('[server] connected to MongoDB')
+  // sender rules moved from domain to full address (CP-38); this drops the old unique index on the domain
+  await SenderRule.syncIndexes()
 } catch {
   console.error('[server] could not connect to MongoDB. Check MONGODB_URI and Atlas network access.')
   process.exit(1)

@@ -39,6 +39,7 @@ export async function getOpportunity(id) {
   }
 }
 
+export const getOpportunityEmail = id => request(`/api/opportunities/${id}/email`)
 export const updateOpportunity = (id, changes) => send('PATCH', `/api/opportunities/${id}`, changes)
 
 let cv = { fileName: 'zara-ahmed-cv.pdf', uploadedAt: '2026-11-03T10:00:00.000Z', skills: [...CV_SKILLS] }
