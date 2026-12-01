@@ -1,0 +1,32 @@
+// skills we look for in opportunity emails, each with one free place to learn it (shown for gaps in CP-35)
+export const SKILLS = [
+  { name: 'Python', pattern: /\bpython\b/i, resource: 'https://docs.python.org/3/tutorial/' },
+  { name: 'SQL', pattern: /\b(sql|mysql|postgres(ql)?)\b/i, resource: 'https://sqlbolt.com/' },
+  { name: 'Excel', pattern: /\b(ms |microsoft )?excel\b(?!\s+(in|at)\b)/i, resource: 'https://edu.gcfglobal.org/en/excel/' },
+  { name: 'Power BI', pattern: /\bpower ?bi\b/i, resource: 'https://learn.microsoft.com/en-us/training/powerplatform/power-bi' },
+  { name: 'Tableau', pattern: /\btableau\b/i, resource: 'https://www.tableau.com/learn/training' },
+  { name: 'Statistics', pattern: /\bstatistic(s|al)\b/i, resource: 'https://www.khanacademy.org/math/statistics-probability' },
+  { name: 'Data Analysis', pattern: /\bdata analy(sis|tics)\b|\bpandas\b/i, resource: 'https://pandas.pydata.org/docs/getting_started/index.html' },
+  { name: 'Data Visualization', pattern: /\bdata visuali[sz]ation\b|\bdashboards?\b/i, resource: 'https://www.data-to-viz.com/' },
+  { name: 'Machine Learning', pattern: /\bmachine learning\b|\bml\b/i, resource: 'https://developers.google.com/machine-learning/crash-course' },
+  { name: 'Deep Learning', pattern: /\bdeep learning\b|\bneural networks?\b|\b(pytorch|tensorflow|keras)\b/i, resource: 'https://course.fast.ai/' },
+  { name: 'NLP', pattern: /\bnlp\b|\bnatural language processing\b|\b(llms?|large language models?)\b/i, resource: 'https://huggingface.co/learn' },
+  { name: 'Computer Vision', pattern: /\bcomputer vision\b|\bimage processing\b/i, resource: 'https://cs231n.github.io/' },
+  { name: 'JavaScript', pattern: /\bjavascript\b|\btypescript\b/i, resource: 'https://javascript.info/' },
+  { name: 'React', pattern: /\breact(\.?js)?\b(?!\s+to\b)/i, resource: 'https://react.dev/learn' },
+  { name: 'Node.js', pattern: /\bnode\.?js\b|\bexpress\.?js\b/i, resource: 'https://nodejs.org/en/learn' },
+  { name: 'HTML and CSS', pattern: /\bhtml5?\b|\bcss3?\b/i, resource: 'https://developer.mozilla.org/en-US/docs/Learn_web_development' },
+  { name: 'Java', pattern: /\bjava\b(?!\s*script)/i, resource: 'https://dev.java/learn/' },
+  { name: 'C++', pattern: /\bc\+\+/i, resource: 'https://www.learncpp.com/' },
+  { name: 'Git', pattern: /\bgit(hub|lab)?\b/i, resource: 'https://git-scm.com/book/en/v2' },
+  { name: 'Docker', pattern: /\bdocker\b|\bkubernetes\b/i, resource: 'https://docs.docker.com/get-started/' },
+  { name: 'Cloud', pattern: /\b(aws|azure|gcp|google cloud|cloud computing)\b/i, resource: 'https://skillbuilder.aws/' },
+  { name: 'Linux', pattern: /\blinux\b|\bbash\b/i, resource: 'https://linuxjourney.com/' },
+  { name: 'UI Design', pattern: /\bfigma\b|\bui\s*\/\s*ux\b|\bux design\b/i, resource: 'https://help.figma.com/' },
+  { name: 'Technical Writing', pattern: /\btechnical writ(ing|er)\b|\b(api |software )?documentation\b/i, resource: 'https://developers.google.com/tech-writing' },
+  { name: 'Research Writing', pattern: /\bresearch (writing|papers?|proposal|experience)\b|\bacademic writing\b/i, resource: 'https://writingcenter.unc.edu/tips-and-tools/' },
+  { name: 'Communication', pattern: /\bcommunication skills\b/i, resource: 'https://www.open.edu/openlearn/' },
+  { name: 'Teamwork', pattern: /\bteam ?work\b|\bteam player\b/i, resource: 'https://www.open.edu/openlearn/' },
+]
+
+export const skillsIn = text => SKILLS.filter(skill => skill.pattern.test(text)).map(skill => skill.name)

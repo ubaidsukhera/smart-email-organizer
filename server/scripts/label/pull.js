@@ -1,3 +1,4 @@
+import '../../lib/dns.js'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 import mongoose from 'mongoose'

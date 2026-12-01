@@ -98,6 +98,7 @@ main { padding: 28px 32px 48px; max-width: 1100px; min-width: 0; }
 dl { display: grid; grid-template-columns: 88px 1fr; gap: 8px; margin: 0; font-size: 14px; }
 dt { color: var(--muted); } dd { margin: 0; }
 .quote { border-left: 2px solid var(--powder); padding-left: 12px; }
+.mail { white-space: pre-wrap; overflow-wrap: anywhere; }
 label.f { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .stack { display: grid; gap: 16px; }
 

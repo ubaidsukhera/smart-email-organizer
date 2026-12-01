@@ -22,7 +22,9 @@ authRoutes.get('/google/callback', async (req, res) => {
   if (error || !code || !state || state !== expected) return res.redirect('/connect?error=failed')
 
   try {
-    const { refreshToken, profile } = await profileFromCode(code)
+    const { refreshToken, scope, profile } = await profileFromCode(code)
+    // Google lets the user untick the Gmail box; without it every read fails with 403
+    if (!scope.includes('gmail.readonly')) return res.redirect('/connect?error=gmail')
     const user = (await User.findOne({ googleId: profile.id })) || new User({ googleId: profile.id })
     user.email = profile.email
     user.name = profile.name

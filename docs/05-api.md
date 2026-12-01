@@ -83,11 +83,14 @@ Query parameters, all optional:
       "deadline": "2026-11-12T00:00:00.000Z",
       "receivedAt": "2026-10-30T07:40:00.000Z",
       "status": "saved",
-      "skills": ["SQL", "Python", "Excel"]
+      "skills": ["SQL", "Python", "Excel"],
+      "needsReview": false
     }
   ]
 }
 ```
+
+`needsReview` is true when the model was unsure; those items form the "Maybe" list (CP-38). `categorySource` is `sender`, `keyword`, `model` or `user`, and `confidence` is the model's probability (null when a rule decided).
 
 The client works out closing soon (a deadline within 7 days) and the skills matched with the CV from this list and `GET /api/cv`.
 
@@ -100,11 +103,12 @@ The client works out closing soon (a deadline within 7 days) and the skills matc
   "from": "careers@kohsar.example",
   "organisation": "Kohsar Analytics",
   "category": "internship",
-  "categorySource": "rule",
+  "categorySource": "keyword",
   "confidence": null,
   "needsReview": false,
   "deadline": "2026-11-12T00:00:00.000Z",
   "applyLink": "https://kohsar.example/apply",
+  "howToApply": "Apply through the form on our careers page by 12 November.",
   "gmailLink": "https://mail.google.com/mail/?authuser=student%40example.com#all/18c2f0a1b2c3d4e5",
   "snippet": "We are looking for a data analyst intern to join our team for eight weeks...",
   "skills": ["SQL", "Python", "Excel"],
@@ -114,9 +118,19 @@ The client works out closing soon (a deadline within 7 days) and the skills matc
 
 `gmailLink` is not returned yet; it is added in CP-30. The detail response also includes `receivedAt`.
 
+### `GET /api/opportunities/:id/email`
+
+The whole email, read from Gmail when the detail page opens and never stored. Links keep their address as "words (address)". For a forwarded email, `note` is the forwarder's note and signature and `message` is the forwarded message.
+
+```json
+{ "message": "Dear Students,\n\nAPIMatic is looking for ...", "note": "Dear All,\n\nPlease benefit.", "originalFrom": "Shazma Rubab <shazma.rubab@apimatic.io>" }
+```
+
+`401` if the Google sign-in has expired, `502` if Gmail could not be read (the page then shows the stored snippet).
+
 ### `PATCH /api/opportunities/:id`
 
-Added early (CP-25) so the Detail page and Tracker work on real data. Saving the sender rule is added in CP-38.
+Added early (CP-25) so the Detail page and Tracker work on real data; sender rules since CP-38.
 
 Body with either field, or both:
 
@@ -124,7 +138,7 @@ Body with either field, or both:
 { "status": "applied", "category": "job" }
 ```
 
-Changing `category` also saves a sender rule for that sender's domain, so later mail from it gets the same type. Returns the updated opportunity.
+Changing `category` saves a sender rule for that sender's full address, so later mail from it gets the same type, but only if the sender's other stored emails do not show a different opportunity type (a forwarder who sends every kind of mail gets no rule). Sending the same `category` back confirms a Maybe item: it clears `needsReview` and saves no rule. Returns the updated opportunity with `ruleSaved: true` or `false`.
 
 ## Where you stand
 

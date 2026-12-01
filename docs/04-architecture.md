@@ -40,16 +40,16 @@ smart-email-organizer/
       sync.js             search query, batches of 10, stores snippets, progress, one run per user at a time
       crypto.js           encrypt and decrypt refresh tokens
       requireAuth.js      401 when there is no signed-in session
-      sort.js             sender rules, keyword rules, then the model; sets category, source, confidence and needsReview
-      embed.js            text to numbers using the static embedding in model/ (planned, CP-27)
-      classify.js         numbers to a type and confidence using weights.json (planned, CP-27)
-      extract.js          deadline, organisation, apply link, skills
-      skills.js           the skill list and learning resources
+      sort.js             sender rules, trusted keyword rules, then the model; sets category, source, confidence and needsReview; keyword rules only if model/ is missing
+      embed.js            text to word pieces to one vector of 256 numbers, using model/tokens.json and model/vectors.bin
+      classify.js         vector to a type and confidence using model/classifier.json (logistic regression)
+      extract.js          deadline (chrono-node, day-first dates), organisation, apply link, skills; opportunities only
+      skills.js           26 skills, each with a pattern and one free learning resource
       constants.js        categories, statuses, closing-soon and sync windows
-    model/                embedding lookup table, tokenizer and weights.json from training (planned, CP-27)
-    scripts/              check-crypto.js and check-models.js, run by hand to check a part; reset.js clears one user's opportunities (development only); label/ holds the one-off labelling tool (pull.js, label.js, label.html), run by hand and never in production
+    model/                vectors.bin (int8 vectors, about 8 MB), tokens.json (word pieces), classifier.json (weights, Maybe level, trusted rules); made by training/export_model.ipynb, no email in them
+    scripts/              check-crypto.js and check-models.js, run by hand to check a part; score.js (`npm run score`) checks the sorter on the labelled mail in local/; reset.js clears one user's opportunities (development only); label/ holds the one-off labelling tool (pull.js, label.js, label.html), run by hand and never in production
     .env.example          names of the variables, no values
-  training/               Colab notebook that compares sorting methods and writes the model files; no email data in it (planned, CP-26a)
+  training/               Colab notebooks: sorting_comparison.ipynb (CP-26a) and export_model.ipynb (writes server/model/); no email data in them
   docs/                   these files
   frontend-prototype/     the finished HTML prototype, kept as a reference until the port is done
 ```
@@ -72,9 +72,9 @@ The browser only ever holds a session cookie. Tokens stay on the server.
 ## Sync flow
 
 1. `POST /api/sync` (the Sync page reads progress from `GET /api/sync/status`) loads the user's refresh token and asks Gmail for message IDs matching the search query. The first sync covers 2 weeks (`SYNC_DAYS`); later syncs start from `lastSyncAt`.
-2. For each new message ID, the server fetches the message, reads the sender, subject, date and text body. (Planned in CP-28b: pass 1 fetches headers, snippet and labels only, and pass 2 fetches the text only for emails sorted as opportunities.) A message that fails to fetch is skipped and logged.
-3. `sort.js` picks a type. A saved sender rule wins; then keyword rules; then the model. Below the confidence threshold the email gets `needsReview: true`.
-4. `extract.js` pulls the deadline, organisation, apply link and skills.
+2. For each new message ID, the server fetches the message, reads the sender, subject, date, text body and links (one fetch per email; the two-pass plan was dropped, see `08-decisions.md`). A message that fails to fetch is skipped and logged.
+3. `sort.js` picks a type from the subject and snippet. A saved sender rule (by address) wins; then trusted keyword rules; then the model. Below the confidence threshold the email gets `needsReview: true`.
+4. `extract.js` pulls the organisation for every email, and the deadline, apply link and skills for opportunities, from the full text.
 5. The server saves an Opportunity with these fields and a snippet of about 200 characters, then throws the full text away.
 6. `lastSyncAt` is updated.
 
@@ -105,13 +105,15 @@ Opportunity {
   gmailId: String          // unique together with userId, stops duplicates
   from: String
   fromDomain: String
+  fromAddress: String      // the sender's full address, used by sender rules
+  howToApply: String | null  // the email's own line about applying, at most 300 characters
   subject: String
   snippet: String          // short, never the full email
   receivedAt: Date
   category: 'internship' | 'job' | 'scholarship' | 'event' | 'other'
-  categorySource: 'rule' | 'user' | 'model'   // 'model' comes with CP-27
-  confidence: Number | null                    // model confidence, planned in CP-27
-  needsReview: Boolean                         // true when the model was not sure, planned in CP-27
+  categorySource: 'sender' | 'keyword' | 'model' | 'user'
+  confidence: Number | null                    // the model's probability for its answer; null when a rule decided
+  needsReview: Boolean                         // true when the model's confidence is below the Maybe level
   deadline: Date | null
   organisation: String | null
   applyLink: String | null
@@ -129,7 +131,7 @@ Cv {
 
 SenderRule {
   userId: ObjectId -> User
-  fromDomain: String       // unique together with userId
+  fromAddress: String      // unique together with userId; a domain such as a university can send every kind of mail
   category: String
 }
 ```
@@ -161,6 +163,7 @@ An opportunity is open until its deadline passes; items with no deadline stay op
 | `GOOGLE_REDIRECT_URI` | `http://localhost:5173/auth/google/callback` locally (the Vite proxy forwards it to the server), the Render URL in production |
 | `SESSION_SECRET` | A long random string. Each person can use their own |
 | `SYNC_DAYS` | Optional. How many days the first sync reads, default 14. Raise it only to collect more mail for labelling |
+| `DNS_SERVERS` | Optional, for local use. Comma-separated DNS servers (for example `8.8.8.8,1.1.1.1`) for networks whose DNS refuses the Atlas lookup (`querySrv ECONNREFUSED`) |
 | `TOKEN_KEY` | 32 random bytes as hex (64 characters), for token encryption. Both of us use the same one, because the tokens are saved in the shared database |
 | `NODE_ENV` | `production` on Render |
 

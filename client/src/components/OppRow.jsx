@@ -13,7 +13,7 @@ export function OppRow({ opp, mySkills }) {
         <span className="muted">{opp.organisation}</span>
       </span>
       <span className="right">
-        <span className={`tag ${opp.category}`}>{CATEGORY_LABELS[opp.category]}</span><br />
+        <span className={`tag ${opp.category}`}>{CATEGORY_LABELS[opp.category]}{opp.needsReview && '?'}</span><br />
         <Due deadline={opp.deadline} />
       </span>
       {opp.skills.length > 0 && (

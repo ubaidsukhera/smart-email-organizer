@@ -1,3 +1,4 @@
+import '../lib/dns.js'
 import mongoose from 'mongoose'
 
 import { Cv } from '../models/Cv.js'
