@@ -50,17 +50,19 @@ export async function listMessageIds(gmail, query, max = MAX_MESSAGES) {
 
 const decode = data => Buffer.from(data, 'base64url').toString('utf8')
 
-// first plain-text part wins; an html-only email falls back to its text without tags
-function bodyText(part) {
-  if (part.mimeType === 'text/plain' && part.body?.data) return decode(part.body.data)
-  for (const child of part.parts || []) {
-    const text = bodyText(child)
-    if (text) return text
-  }
-  if (part.mimeType === 'text/html' && part.body?.data) {
-    return decode(part.body.data).replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
-  }
-  return ''
+// the text of every part of one type
+const partsOf = (part, type) =>
+  [...(part.mimeType === type && part.body?.data ? [decode(part.body.data)] : []), ...(part.parts || []).flatMap(p => partsOf(p, type))]
+
+const withoutTags = html =>
+  html.replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+
+// plain text is used, unless it is a stub and the html part holds much more
+function bodyText(payload) {
+  const plain = partsOf(payload, 'text/plain').join('\n')
+  const html = withoutTags(partsOf(payload, 'text/html').join('\n'))
+  const size = text => text.replace(/\s+/g, ' ').trim().length
+  return size(html) > 2 * size(plain) ? html : plain
 }
 
 export async function fetchMessage(gmail, id) {

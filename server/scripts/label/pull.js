@@ -11,13 +11,14 @@ import { shuffled } from './shuffle.js'
 
 // one-off, for hand labelling: reads the last N days of mail into local/mails.json. Nothing is written to the database.
 // Every email our search finds, plus 100 random emails it does not, so we can see what the search misses.
-const [email, days = '90'] = process.argv.slice(2)
+const [email, days = '90', mode] = process.argv.slice(2) // mode 'refresh' re-reads the text of emails already saved, adds none
 if (!email || process.env.NODE_ENV === 'production') {
-  console.error('Usage: node --env-file=.env scripts/label/pull.js you@example.com [days]  (not for production)')
+  console.error('Usage: node --env-file=.env scripts/label/pull.js you@example.com [days] [refresh]  (not for production)')
   process.exit(1)
 }
 
 const OTHERS = 100
+const EXCERPT = 1500 // characters of the body kept for labelling and for the comparison; local only
 const dir = new URL('../../../local/', import.meta.url)
 const file = new URL('mails.json', dir)
 mkdirSync(dir, { recursive: true })
@@ -40,6 +41,8 @@ const wanted = [...matched, ...others]
 
 const mails = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
 const have = new Set(mails.map(m => m.id))
+const withText = new Set(mails.filter(m => m.text).map(m => m.id))
+const excerptOf = text => text.replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim().slice(0, EXCERPT)
 const category = labels => labels.find(l => l.startsWith('CATEGORY_'))?.slice(9).toLowerCase() || 'none'
 
 async function fetchAll(ids) {
@@ -50,10 +53,13 @@ async function fetchAll(ids) {
     results.forEach((result, k) => {
       if (result.status === 'fulfilled') {
         const m = result.value
-        mails.push({
-          id: m.id, from: m.from, subject: m.subject, snippet: snippetOf(m.text),
+        const mail = {
+          id: m.id, from: m.from, subject: m.subject, snippet: snippetOf(m.text), text: excerptOf(m.text),
           receivedAt: m.receivedAt, gmailCategory: category(m.labels), inQuery: matched.has(m.id),
-        })
+        }
+        const at = mails.findIndex(x => x.id === m.id)
+        if (at < 0) mails.push(mail)
+        else mails[at] = { ...mails[at], snippet: mail.snippet, text: mail.text } // keep the saved fields, add the text
       } else if (isTokenExpired(result.reason)) {
         throw result.reason
       } else {
@@ -62,12 +68,14 @@ async function fetchAll(ids) {
       }
     })
     writeFileSync(file, JSON.stringify(mails)) // saved after every batch, so a stop loses nothing
-    process.stdout.write(`\r${mails.length} of ${wanted.length}`)
+    process.stdout.write(`\r${mails.length} saved, ${todo.length} to read`)
   }
   return failed
 }
 
-let failed = await fetchAll(wanted.filter(id => !have.has(id)))
+// refresh re-reads saved emails that have no text yet; otherwise only emails not saved yet are read
+const todo = mode === 'refresh' ? everything.filter(id => have.has(id) && !withText.has(id)) : wanted.filter(id => !have.has(id))
+let failed = await fetchAll(todo)
 if (failed.length) {
   console.log(`\n${failed.length} failed, trying them once more in 30 seconds`)
   await new Promise(resolve => setTimeout(resolve, 30000))

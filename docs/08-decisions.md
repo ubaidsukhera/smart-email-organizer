@@ -95,3 +95,5 @@ Details and evidence are in [12-sorting-plan.md](12-sorting-plan.md). These repl
 **Types with too few examples use keyword rules only (2026-11-24).** Scholarship has 14 labelled emails and 5 test rows, too few to train or score a model on. In our mail the word is almost always in the subject, so keyword rules cover it. The report shows scholarship as too few test rows to measure.
 
 **Incomplete email text is a known problem (2026-11-24).** Some emails are fetched with only their first lines and not the body. It is logged as CP-26b and must be fixed before the comparison, because the sorter and the extraction both need the real text.
+
+**Longer text for labelling and the comparison, short snippet in the database (2026-12-01).** The labelling copy in `local/` keeps the first 1500 characters of each email, because 200 characters were too little to judge or train on. The database still stores a snippet of 200 characters and never the full email.
