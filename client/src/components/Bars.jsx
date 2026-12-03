@@ -1,8 +1,8 @@
-// rows are { label, value, mine }; mine bars use the darker colour
+// rows are { label, value, mine, description }; mine bars use the darker colour
 export function Bars({ rows }) {
   const max = Math.max(...rows.map(r => r.value), 1)
-  return rows.map(({ label, value, mine }) => (
-    <div className="bar" key={label}>
+  return rows.map(({ label, value, mine, description }) => (
+    <div className="bar" key={label} role={description ? 'group' : undefined} aria-label={description}>
       <span>{label}</span>
       <div>
         <svg className="bar-fill" aria-hidden="true">

@@ -1,9 +1,12 @@
 import { Router } from 'express'
 import mongoose from 'mongoose'
 
+import { accountWrite } from '../lib/accountactivity.js'
 import { CATEGORIES, STATUSES } from '../lib/constants.js'
 import { decrypt } from '../lib/crypto.js'
 import { gmailFor, isTokenExpired, readEmail } from '../lib/google.js'
+import { isCrossOrigin } from '../lib/origin.js'
+import { requirementsOf } from '../lib/requirements.js'
 import { splitForward } from '../lib/sync.js'
 import { Opportunity } from '../models/Opportunity.js'
 import { SenderRule } from '../models/SenderRule.js'
@@ -33,8 +36,9 @@ const toDetail = (o, email) => ({
   from: o.from,
   categorySource: o.categorySource,
   confidence: o.confidence,
-  applyLink: o.applyLink,
+  applyLink: /^https?:\/\//i.test(o.applyLink) ? o.applyLink : null,
   howToApply: o.howToApply,
+  requirements: o.requirements ?? [],
   snippet: o.snippet,
 })
 
@@ -43,13 +47,13 @@ opportunityRoutes.get('/', async (req, res) => {
   try {
     const startOfToday = new Date()
     startOfToday.setUTCHours(0, 0, 0, 0)
-    const items = await Opportunity.find({
-      userId: req.session.userId,
-      $or: [{ deadline: null }, { deadline: { $gte: startOfToday } }],
-    }).sort({ receivedAt: -1 })
+    const filter = { userId: req.session.userId }
+    if (req.query.tracked === '1') filter.status = { $in: STATUSES.filter(status => status !== 'none') }
+    else filter.$or = [{ deadline: null }, { deadline: { $gte: startOfToday } }]
+    const items = await Opportunity.find(filter).sort({ receivedAt: -1 })
     res.json({ items: items.map(toItem) })
   } catch (err) {
-    console.error('[opportunities/list]', err)
+    console.error('[opportunities/list]', err.name, err.code)
     res.status(500).json({ error: 'Something went wrong' })
   }
 })
@@ -62,7 +66,7 @@ opportunityRoutes.get('/:id', async (req, res) => {
     const user = await User.findById(req.session.userId, 'email')
     res.json(toDetail(opp, user.email))
   } catch (err) {
-    console.error('[opportunities/get]', err)
+    console.error('[opportunities/get]', err.name, err.code)
     res.status(500).json({ error: 'Something went wrong' })
   }
 })
@@ -76,11 +80,17 @@ opportunityRoutes.get('/:id/email', async (req, res) => {
     const opp = await Opportunity.findOne({ _id: req.params.id, userId: req.session.userId })
     if (!opp) return res.status(404).json({ error: 'Not found' })
     const user = await User.findById(req.session.userId)
+    if (!user?.encryptedRefreshToken) return res.status(401).json({ error: 'Google sign-in expired' })
     const { note, header, message } = splitForward(await readEmail(gmailFor(decrypt(user.encryptedRefreshToken)), opp.gmailId))
-    res.json({ message: tidy(message), note: tidy(note), originalFrom: header.match(/From:\s*(.*)/i)?.[1].trim() || null })
+    res.json({
+      message: tidy(message),
+      note: tidy(note),
+      originalFrom: header.match(/From:\s*(.*)/i)?.[1].trim() || null,
+      requirements: opp.requirements?.length ? opp.requirements : requirementsOf(message),
+    })
   } catch (err) {
     if (isTokenExpired(err)) return res.status(401).json({ error: 'Google sign-in expired' })
-    console.error('[opportunities/email]', err.code, err.message)
+    console.error('[opportunities/email]', err.name, err.code)
     res.status(502).json({ error: 'Could not read the email from Gmail' })
   }
 })
@@ -95,8 +105,9 @@ async function saveSenderRule(opp, category) {
 }
 
 // a category sent back unchanged confirms a Maybe item; a changed one is a correction
-opportunityRoutes.patch('/:id', async (req, res) => {
+opportunityRoutes.patch('/:id', accountWrite(async (req, res) => {
   try {
+    if (isCrossOrigin(req)) return res.status(403).json({ error: 'Update your opportunity from Opportune' })
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Not found' })
     const { status, category } = req.body ?? {}
     if (status !== undefined && !STATUSES.includes(status)) return res.status(400).json({ error: 'Unknown status' })
@@ -107,11 +118,12 @@ opportunityRoutes.patch('/:id', async (req, res) => {
     const changes = {}
     if (status !== undefined) changes.status = status
     if (category !== undefined) Object.assign(changes, { category, categorySource: 'user', needsReview: false })
-    const updated = await Opportunity.findOneAndUpdate({ _id: opp._id }, { $set: changes }, { returnDocument: 'after' })
+    const updated = await Opportunity.findOneAndUpdate({ _id: opp._id, userId: req.session.userId }, { $set: changes }, { returnDocument: 'after' })
+    if (!updated) return res.status(404).json({ error: 'Not found' })
     const user = await User.findById(req.session.userId, 'email')
     res.json({ ...toDetail(updated, user.email), ruleSaved })
   } catch (err) {
-    console.error('[opportunities/patch]', err)
+    console.error('[opportunities/patch]', err.name, err.code)
     res.status(500).json({ error: 'Something went wrong' })
   }
-})
+}))

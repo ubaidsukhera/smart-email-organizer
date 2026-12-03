@@ -33,7 +33,7 @@ smart-email-organizer/
       mock-data.js        used until the API is ready
   server/                 Express API
     index.js              app setup, sessions, routes, serves client/dist in production
-    routes/               auth.js (sign-in, logout), sync.js, opportunities.js, account.js (GET /me); stand.js, cv.js and delete come later
+    routes/               auth.js (sign-in, logout), sync.js, opportunities.js, account.js (GET /me), stand.js, cv.js (read, upload and edit skills)
     models/               User.js, Opportunity.js, Cv.js, SenderRule.js
     lib/
       google.js           OAuth client and Gmail calls (list ids, fetch one message in format full)
@@ -44,7 +44,9 @@ smart-email-organizer/
       embed.js            text to word pieces to one vector of 256 numbers, using model/tokens.json and model/vectors.bin
       classify.js         vector to a type and confidence using model/classifier.json (logistic regression)
       extract.js          deadline (chrono-node, day-first dates), organisation, apply link, skills; opportunities only
-      skills.js           26 skills, each with a pattern and one free learning resource
+      skills.js           shared skill patterns and one named free resource per skill
+      stand.js            monthly opportunity skill counts, CV coverage and gaps for the signed-in user
+      cv.js               extracts text from a PDF in memory and saves one CV per user
       constants.js        categories, statuses, closing-soon and sync windows
     model/                vectors.bin (int8 vectors, about 8 MB), tokens.json (word pieces), classifier.json (weights, Maybe level, trusted rules); made by training/export_model.ipynb, no email in them
     scripts/              check-crypto.js and check-models.js, run by hand to check a part; score.js (`npm run score`) checks the sorter on the labelled mail in local/; reset.js clears one user's opportunities (development only); label/ holds the one-off labelling tool (pull.js, label.js, label.html), run by hand and never in production
@@ -56,7 +58,7 @@ smart-email-organizer/
 
 ## How the parts talk
 
-In development, Vite runs the React app and forwards `/api` and `/auth` requests to Express (set `server.proxy` in `vite.config.js`). The browser sees one address, so session cookies work without CORS setup.
+In development, Vite runs the React app on port 5173 and forwards `/api` and `/auth` requests to Express at `127.0.0.1:3000`. Vite fails to start if 5173 is occupied because Google Cloud registers the callback at that port. The `/api` proxy preserves the browser-facing `Host` header so Express can verify the `Origin` of CV uploads and skill edits. If Express is unreachable during Google sign-in, Vite redirects to Connect with a plain message and discards the callback query.
 
 In production, `npm run build` creates `client/dist`, and Express serves those files. Pages and API share one web address on Render.
 
@@ -107,6 +109,7 @@ Opportunity {
   fromDomain: String
   fromAddress: String      // the sender's full address, used by sender rules
   howToApply: String | null  // the email's own line about applying, at most 300 characters
+  requirements: [String]    // up to four lines under an explicit requirements heading, at most 300 characters total
   subject: String
   snippet: String          // short, never the full email
   receivedAt: Date
@@ -124,7 +127,7 @@ Opportunity {
 Cv {
   userId: ObjectId -> User, unique
   fileName: String
-  text: String             // extracted text, the PDF itself is not kept
+  text: String             // extracted text, excluded from reads by default and never returned by the API
   skills: [String]
   uploadedAt: Date
 }
@@ -145,11 +148,13 @@ An opportunity is open until its deadline passes; items with no deadline stay op
 - Gmail scope is `gmail.readonly` and nothing more.
 - Refresh tokens are encrypted with Node's `crypto` (AES-256-GCM) using `TOKEN_KEY` before they reach the database.
 - Session cookies are `httpOnly`, `sameSite: 'lax'`, and `secure` in production.
+- CV uploads and skill edits reject cross-origin browser requests. The PDF is processed in memory and discarded. The CV API returns only the filename, upload date and skills.
 - Secrets live in environment variables, never in code or in git.
 - Store extracted fields and a short snippet only, never full email bodies or attachments.
-- Delete account removes the User, Opportunities, Cv, SenderRules and the session, and revokes the Google token.
+- Delete account removes the User, Opportunities, Cv, SenderRules and all sessions for that user. The service blocks concurrent writes for that user while deleting, then attempts to revoke the Google token. A revoke failure is reported separately from local data deletion.
 - Real email data, including the labelled test set, stays out of the repo.
 - The sign-in flow checks the OAuth `state` value, so a forged callback is rejected.
+- Auth and API responses are not cached. Request errors log a route label and safe error metadata. The development proxy omits callback URLs from upstream error logs.
 - Links found in emails are untrusted. Only `http` and `https` links are kept, and email text is never inserted into the page as HTML.
 
 ## Environment variables
@@ -157,7 +162,7 @@ An opportunity is open until its deadline passes; items with no deadline stay op
 | Name | What it is |
 |---|---|
 | `PORT` | Port the server listens on, 3000 locally (the Vite proxy points at it) |
-| `MONGODB_URI` | Atlas connection string, ending in the database name, for example `/opportune` |
+| `MONGODB_URI` | Atlas connection string with the database name in the path, for example `/opportune`. If SRV or TXT lookups fail locally, use the Atlas-provided standard `mongodb://` connection string. |
 | `GOOGLE_CLIENT_ID` | From Google Cloud, OAuth client |
 | `GOOGLE_CLIENT_SECRET` | From Google Cloud, OAuth client |
 | `GOOGLE_REDIRECT_URI` | `http://localhost:5173/auth/google/callback` locally (the Vite proxy forwards it to the server), the Render URL in production |
@@ -179,6 +184,12 @@ The OAuth app stays in Testing mode. That allows up to 100 test users, each adde
 
 ## Render notes
 
+`render.yaml` defines a single free Node web service. It installs both packages from their lockfiles, builds the client, and starts Express. The health check calls `/api/health`.
+
+In the Render Dashboard, create a Blueprint from the repository and select the approved GitHub branch with `render.yaml`. Enter the Atlas URI and OAuth credentials in Render, using the existing `TOKEN_KEY` if the database already contains encrypted refresh tokens. Render generates the session secret.
+
+Confirm the HTTPS address shown on the new service. Set `GOOGLE_REDIRECT_URI` to that address followed by `/auth/google/callback`, and register that exact URI in the Google Cloud OAuth client. Verify `/api/health` returns 200, then sign in with a Google OAuth test user and confirm that sync reaches the dashboard. Record the sync time and peak memory from the Render logs.
+
 The free web service sleeps after 15 minutes without traffic and takes about a minute to wake. Keep the first page light so the wait is the only delay.
 
-Behind Render's proxy, set `app.set('trust proxy', 1)` so secure cookies work. Atlas network access must allow all addresses, since the free service has no fixed IP.
+Behind Render's proxy, Express uses `app.set('trust proxy', 1)` for secure session cookies. In the Render service, find its shared outbound IP ranges under **Connect → Outbound**. Add those ranges to the Atlas IP access list alongside any entries the team needs for local access. [Render outbound IP addresses](https://render.com/docs/outbound-ip-addresses)

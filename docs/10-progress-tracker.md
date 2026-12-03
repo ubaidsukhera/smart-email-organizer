@@ -8,10 +8,10 @@ Tick a checkpoint only when its "done when" line is true, and add a line to the 
 
 ## Current status
 
-**Last completed:** CP-38 (CP-32 to CP-37 still open)
-**Next:** CP-32 (monthly skill counts for Where you stand). CP-37 is partly done: status changes already save from the Detail page. The sorting approach is in [12-sorting-plan.md](12-sorting-plan.md). CP-01 (GitHub board and issues) is still open and does not block development.
+**Last completed:** CP-31a (CP-42 is complete and CP-40 and CP-41 await live verification)
+**Next:** Verify CP-40 and CP-41 with a disposable Google test account. Deploy on Render for CP-43, then finish the live privacy and phone checks for CP-44 and CP-45. The sorting approach is in [12-sorting-plan.md](12-sorting-plan.md). CP-01 (GitHub board and issues) is still open and does not block development.
 
-The nine-page React port runs on mock data. Google Cloud and Atlas setup must be verified before the server scaffold.
+The nine-page React app uses the real server. The production build runs locally, and the Render deployment is pending.
 
 ## Checkpoints
 
@@ -71,39 +71,90 @@ The nine-page React port runs on mock data. Google Cloud and Atlas setup must be
 - [x] **CP-29 Deadlines.** `extract.js` finds the deadline with `chrono-node` near words like "deadline" and "apply by". *Done when:* at least 60% right on labelled emails that state one.
 - [x] **CP-30 Organisation and links.** Organisation from the sender, apply link from the first link near "apply" or "register", and the Gmail link built with `authuser`. *Done when:* the detail page shows them and the original email opens.
 - [x] **CP-31 Skills.** `skills.js` with the skill list and one free resource each, and skills saved on every opportunity. *Done when:* a spot check of 10 emails finds sensible skills.
-- [ ] **CP-31a Requirement lines (optional).** After seeing real emails, keep the lines that follow cues such as "requirements" or "eligibility" and show them on the detail page. *Done when:* a spot check of 10 emails shows sensible lines.
+- [x] **CP-31a Requirement lines (optional).** After seeing real emails, keep the lines that follow cues such as "requirements" or "eligibility" and show them on the detail page. *Done when:* a spot check of 10 emails shows sensible lines.
 
 ### Stage 7: Where you stand and CV (phase 7)
 
-- [ ] **CP-32 Monthly counts.** `GET /api/stand` returns skill counts per month, and the page uses it. *Done when:* counts match a hand count on 20 emails.
-- [ ] **CP-33 CV upload.** `POST /api/cv` with `multer` and `pdf-parse`, skills found from the text, and `GET /api/cv`. *Done when:* a PDF upload shows its skills on the Profile page.
-- [ ] **CP-34 Edit CV skills.** `PUT /api/cv/skills` and the Profile page wired to it. *Done when:* edits persist after a reload.
-- [ ] **CP-35 Coverage and gaps.** Coverage share and gap list with a resource each in `/api/stand`. *Done when:* the page shows a coverage figure and every gap has a named free resource.
-- [ ] **CP-36 For you.** The For you tab and rows use the real CV skills. *Done when:* changing a CV skill changes the For you order.
+- [x] **CP-32 Monthly counts.** `GET /api/stand` returns skill counts per month, and the page uses it. *Done when:* counts match a hand count on 20 emails.
+- [x] **CP-33 CV upload.** `POST /api/cv` with `multer` and `pdf-parse`, skills found from the text, and `GET /api/cv`. *Done when:* a PDF upload shows its skills on the Profile page.
+- [x] **CP-34 Edit CV skills.** `PUT /api/cv/skills` and the Profile page wired to it. *Done when:* edits persist after a reload.
+- [x] **CP-35 Coverage and gaps.** Coverage share and gap list with a resource each in `/api/stand`. *Done when:* the page shows a coverage figure and every gap has a named free resource.
+- [x] **CP-36 For you.** The For you tab and rows use the real CV skills. *Done when:* changing a CV skill changes the For you order.
 
 ### Stage 8: tracker, corrections and delete (phase 8)
 
-- [ ] **CP-37 Status.** `PATCH /api/opportunities/:id` for status, Detail and Tracker wired, with toasts. *Done when:* a status change survives a reload and appears on the tracker.
+- [x] **CP-37 Status.** `PATCH /api/opportunities/:id` for status, Detail and Tracker wired, with toasts. *Done when:* a status change survives a reload and appears on the tracker.
 - [x] **CP-38 Category correction.** `PATCH` with a category saves a sender rule, and sync uses it. The "Maybe" list (emails with `needsReview`) gets a one-tap confirm or correct. *Done when:* a corrected sender's next email gets the corrected type, and a Maybe item leaves the list once confirmed.
-- [ ] **CP-39 Dashboard check.** Search, type tabs, sort and closing soon work together on real data, with empty and error states. *Done when:* all four work together.
+- [x] **CP-39 Dashboard check.** Search, type tabs, sort and closing soon work together on real data, with empty and error states. *Done when:* all four work together.
 - [ ] **CP-40 Delete everything.** `DELETE /api/account` removes the user, opportunities, CV, rules and session, and revokes the Google token. *Done when:* Atlas holds nothing for that user.
 - [ ] **CP-41 Expired Google token.** A 401 from Google sends the user to `/connect` with a plain message. *Done when:* revoking access in the Google account, then pressing Refresh, behaves as described. Also: if the user unticks the Gmail permission on Google's consent screen, Gmail answers 403 "insufficient authentication scopes" and the page only says something went wrong; the sign-in callback should check that `gmail.readonly` was granted and ask the user to sign in again with it ticked.
 
 ### Stage 9: deploy and trial (phase 9)
 
-- [ ] **CP-42 Production build.** Express serves `client/dist` with a fallback to `index.html`, sets `trust proxy` and secure cookies in production. *Done when:* `npm run build` then starting the server serves the whole app on one address.
+- [x] **CP-42 Production build.** Express serves `client/dist` with a fallback to `index.html`, sets `trust proxy` and secure cookies in production. *Done when:* `npm run build` then starting the server serves the whole app on one address.
 - [ ] **CP-43 Render deploy.** Service set up, environment variables set, live callback URL added in Google Cloud. *Done when:* a test user signs in on the live site.
 - [ ] **CP-44 Privacy pass.** Check scope, no tokens or email text in logs, every query filters by `userId`, `.env` not in git, delete verified. *Done when:* each item is ticked in the handoff note.
 - [ ] **CP-45 Phone pass.** Every page on a real phone, live. *Done when:* nothing overflows or is unreadable.
 - [ ] **CP-46 Trial.** Add classmates as test users, collect feedback, fix the top problems. *Done when:* a few classmates have used it and the main problems they hit are fixed.
 - [ ] **CP-47 Wrap-up.** Docs and README match the code, the live link is in the README, `frontend-prototype/` is removed, and the repo is tagged `v1.0`. *Done when:* a fresh clone follows the README and runs.
 
+### CP-40 live verification
+
+1. Sign in with a disposable Google test account and sync a test inbox. Add a sample CV and make a category correction that saves a sender rule. Verify Opportune is listed under that account's Google connections.
+2. In Atlas or Compass, find the disposable account in `users` and copy only its `_id` for the local check. From `server/`, run the command below with the `.env` for the database the app is using.
+
+   ```powershell
+   $testUserId = Read-Host 'Disposable account MongoDB _id'
+   node --env-file=.env scripts/checkaccount.js $testUserId before
+   ```
+
+3. Confirm the baseline shows data for all five collections. Use **Settings → Delete everything** in the disposable account. In that same browser session, open `/api/me` on the app's address and confirm the response is 401. Check that Opportune is gone from the Google connections list.
+4. Before signing in again, run the same check with `after` in place of `before`. It should show five zeros. Record the counts and the outcome in the handoff without recording the account ID or email.
+
+### CP-41 live verification
+
+1. After the CP-40 counts have been recorded, sign in again with the disposable Google account, grant Gmail read access and reach the dashboard.
+2. Open the disposable account's Google connections in a separate tab and remove Opportune's access. Keep the Opportune dashboard open so the browser still has its app session.
+3. Click **Refresh** in Opportune. Confirm the sync request returns 401 and the app opens Connect with the message that the Google sign-in has expired.
+4. Start sign-in again and leave Gmail read access unticked. Confirm Connect asks for the Gmail permission. Retry with it ticked and verify that the dashboard and sync work again. Record the outcomes without saving account details or OAuth URLs.
+
 If time runs short, cut in this order: CP-31a, CP-36 (For you), CP-35 resources, CP-38 (category correction). Everything else is needed for the app to work.
+
+### CP-45 phone pass
+
+On the deployed site, use a real phone in portrait. Check Landing, Connect, Sync, Dashboard, Opportunity Detail, Where you stand, Tracker, Profile and Settings. On Detail, include a long link and an opportunity with requirements. In Profile, try a sample PDF and edit a skill. In Settings, open the deletion confirmation and cancel. Record the phone, browser, page and any clipping or unreadable controls. Use sample data in screenshots.
+
+### CP-46 trial
+
+Once the live callback works, add a few consenting classmates as Google OAuth test users. Ask each to sign in, sync, open an opportunity, try the Tracker and optionally upload a sample CV. Ask which step stopped or confused them and what they expected. Record the task, symptom, device and how many people hit it. Keep email addresses, inbox screenshots and CVs out of the tracker. Fix the most common blockers and have someone retry the affected steps.
 
 ## Handoff log
 
 Newest first. One entry per finished checkpoint: the date, the checkpoint, what is left or surprising, and what the next person should check first.
 
+- 2026-12-03: CP-43 Blueprint passed validation against Render's published schema. Confirmed the free plan, health path and credential placeholders. The architecture guide now records the deployment and OAuth checks. CP-43 stays open until a test user signs in on Render.
+- 2026-12-03: CP-45 local recheck passed. Checked all nine routes and the Settings confirmation at 360 px and 390 px in Chrome, with synthetic API responses. The Sync failure state, a long link and a long CV filename were included. Follow the phone checklist on the deployed site before ticking CP-45.
+- 2026-12-03: CP-46 trial steps are in the tracker. The trial still needs the live app, participants and feedback. Record issues without account details or inbox contents.
+- 2026-12-03: CP-47 README setup updated for PowerShell. Both lockfile installs and the production client build passed in a clean copy of the current source. The app is still local. The live link, final clone-and-run check, prototype removal and release tag remain pending.
+- 2026-12-03: CP-41 live sign-in baseline confirmed. A fresh Google sign-in reached the dashboard through Vite on port 5173. The local Atlas DNS lookup and proxied health endpoint passed during the check. Google access revocation, the resulting Refresh behavior, and the missing-permission check are still pending.
+- 2026-12-03: CP-41 local sign-in reliability. Vite stays on the registered OAuth port, proxies to IPv4 loopback, and takes sign-in back to Connect if Express is unavailable. Tested port collision, simulated API outage, callback rejection, the configured Google redirect and the running Atlas-backed API. The client production build passed. README documents recovery for an Atlas DNS timeout. CP-40 and CP-41 still need the disposable-account checks.
+- 2026-12-03: CP-40 and CP-41 live verification attempted. An authenticated Atlas ping passed after resolving the DNS TXT record over HTTPS for that probe. The normal development server was still unreachable through Vite, which returned 502. The execution environment blocked the temporary server launcher. The disposable test account is available. Resume when the app's health endpoint returns 200, then verify deletion and Google reconnection with that account.
+- 2026-12-03: CP-40 verification prepared. The read-only count check passed with two synthetic MongoDB accounts. It confirmed the populated baseline, flagged remaining records, and found zero after fixture removal while the other account's records remained. Invalid input was rejected. Atlas endpoints were reachable, but the connection's DNS TXT lookup timed out. CP-40 remains open for the disposable-account deletion, Atlas counts and Google connection check.
+- 2026-12-02: CP-31a done. Detail shows up to four short requirements from explicit headings such as Requirements and Eligibility. New syncs save those lines. Older records use the Gmail text already loaded by Detail without writing to the record. Verified extraction against 12 synthetic emails, checked owner-scoped API responses and compared the saved and older paths in Chrome at 1200px and 390px. The client build passed. Next: the pending live CP-40 and CP-41 checks.
+- 2026-12-02: CP-45 local phone-width pass. All nine routes and the Settings confirmation fit at 360px and 390px in Chrome on the production Express build. Checked with synthetic records, a long CV filename and a long email link. Leave CP-45 open for the real-phone check on Render.
+- 2026-12-02: CP-44 local privacy pass. Checked Gmail read-only scope, user-scoped queries, and Git exclusions for `.env` and `local/`. Removed raw request errors from server and development proxy logs. A forced proxy failure omitted the synthetic OAuth code and state, and HTTP checks confirmed protected routes returned `401` and private responses set `no-store`. Local deletion passed in CP-40. Leave CP-44 open for the live deletion check and an inspection of Render logs.
+- 2026-12-02: CP-43 prepared. `render.yaml` defines the free Node service, build and start commands, health check and required environment variable names. Live deployment and sign-in still need the approved source branch on GitHub, the Render service, and the HTTPS callback in Google Cloud.
+- 2026-12-02: CP-42 done. The production Express process served all nine page paths and generated assets, kept missing assets and unknown API/auth paths out of the client fallback, and set Secure, HttpOnly and SameSite=Lax on the OAuth session cookie behind the proxy. Verified the build and production React mount with a temporary MongoDB. Next: Render deployment.
+- 2026-12-02: CP-41 built and checked locally. Refresh runs sync and a 401 takes the user to Connect with a plain message. Expired or missing Gmail permission requests consent again. Verified the route and browser flow with a synthetic account and checked Google error classification and the read-only scope. Keep CP-41 open until a disposable account revokes its Google grant and repeats Refresh on the live integration.
+- 2026-12-02: CP-40 built and checked locally. Delete everything removed the account, opportunities, CV, rules and all sessions in a temporary MongoDB. Chrome at 1200px and 390px covered cancel, confirmation, success and a separate warning for a simulated Google revoke failure. Signed-out and cross-origin requests were rejected. Deleting one account kept the other account usable. The client build passed. Keep CP-40 open until a disposable Google test account has been deleted against Atlas and its Google access is confirmed revoked.
+- 2026-12-02: CP-39 done. Checked search, type tabs, deadline and newest sort, and closing soon together through the real API with synthetic MongoDB records. Checked loading, empty search, failure and recovery in Chrome and compared the dashboard layout with the prototype at 1200px and 390px. Next: CP-40.
+- 2026-12-02: CP-37 done. Tracker loads saved applications including expired ones. Verified saving from Detail, moving and removing from Tracker, toasts and reload persistence in Chrome at 1200px and 390px with synthetic records in MongoDB. Invalid statuses and cross-account writes were rejected. Next: CP-39.
+- 2026-12-02: CP-36 done. A saved CV edit changed the For you order and skill highlights after reload. Verified in Chrome at desktop and phone widths through Vite with a temporary MongoDB. A missing or empty CV links to Profile, and a failed CV fetch shows an error in For you. Next: CP-37.
+- 2026-12-02: CP-35 done. Where you stand compares saved CV skills with the top ten requested skills for the selected period and lists up to four gaps. All 27 skills in the shared list have a named free resource. Older skills without a resource keep the projects and societies suggestion. Checked with synthetic records and a temporary MongoDB through Vite and Chrome at 1200px and 390px. Checked counts, CV edits, named links, month controls, loading, error recovery, no CV, full coverage and account isolation. The client build and extraction pattern comparison passed. Next: check the For you ranking against saved CV skills in CP-36.
+- 2026-12-01: CP-34 done. Profile adds and removes skills and saves the list through `PUT /api/cv/skills`. Known names use the shared list's spelling, and custom names are supported. Verified through Vite in Chrome at 1200px and 390px using synthetic CVs and a temporary MongoDB. Add, remove, reload, failed save and retry, empty states, keyboard access, malformed JSON and account isolation passed. CV responses explicitly return only filename, upload date and skills. The client build passed. Next: compare the saved CV skills with opportunity skills in CP-35.
+- 2026-12-01: CP-33 done. Profile uploads or replaces a PDF and shows the skills from the shared list. The API stores one CV per user and returns only filename, upload date and skills. The PDF stays in memory and extracted text stays on the server. Verified in Chrome at 1200px and 390px with synthetic PDFs and a temporary MongoDB. Upload, keyboard access, reload, replacement, malformed files, the 2 MB limit, empty skills, error recovery, signed-out access and account isolation passed. The client build and server dependency audit passed. Next: wire and verify persistent skill editing in CP-34.
+  Follow-up: the real Vite dev proxy returned `403` because it rewrote the browser-facing `Host` header. The `/api` rule now preserves it. Reproduced the failure through Vite and verified upload and reload at both widths after the fix. A cross-origin upload still returned `403`.
+- 2026-12-01: CP-32 done. `GET /api/stand` matched a hand count of 20 synthetic opportunity emails in a temporary MongoDB, split 12 and 8 across two months. Checked UTC boundaries, duplicate mentions, expired opportunities, empty results, invalid months, signed-out access and account isolation. Compared `/stand` with the prototype in Chrome at 1200px and 390px and checked keyboard month selection, loading, empty, error and recovery states. Fixed the phone top bar stretching when the chart is short. The client build passed. Coverage and gaps start at CP-35.
 - 2026-12-01: CP-38 done, checked in the app on one inbox after `scripts/reset.js`: `[sync] 57 stored, 39 opportunities, 0 failed, 7371 ms, 193 MB`. Full email view with the forwarder toggle, apply buttons (form links open, otherwise "Apply as the email says"), how-to lines with lists, clickable links, Maybe confirm, a correction on a company sender (rule saved) and on a university forwarder (no rule) all worked. A home network's DNS refused the Atlas SRV lookup (`querySrv ECONNREFUSED`) while other networks worked; added an optional `DNS_SERVERS` setting (`lib/dns.js`, loaded first by the server and the scripts that connect), documented in `.env.example` and `04-architecture.md`. Next: CP-32.
 - 2026-12-01: Detail page reworked after review. `GET /api/opportunities/:id/email` reads the whole email from Gmail when the page opens (not stored) and the page shows it with paragraphs and clickable links; forwarded mail shows the forwarded message, "Forwarded by ..." and a toggle for the forwarder's note (`splitForward` in `lib/sync.js`). The stored snippet now starts at the forwarded message, without `*` marks; sorting still uses the first 200 characters of the body. Apply button: a web link the email presents as the way to apply, otherwise "Apply as the email says" opening the original email; no `mailto:` buttons (they opened an empty tab). "How to apply" joins wrapped lines, drops `*`, and a heading such as "Please submit:" takes its short list. Offline: these cases pass, including the APIMatic and "How to Apply / Please submit:" emails from the review; a stubbed sync with the real model stored the right type, line and snippet; the email route returns 502 with a plain message when Gmail cannot be read. CP-38 checks still to do.
 - 2026-12-01: Apply links tightened after review. The button now appears only for a link the email presents as the way to apply (the fallback to an email's only link is removed, which had opened a homepage), and a new `howToApply` field holds the email's own line about applying, shown in a "How to apply" box (or a note that the email does not say). HTML block tags now become line breaks so such lines stay whole; the snippet is unchanged because it collapses spaces. Offline: 8 cases pass, including the APIMatic and GAMEON emails from the review. Needs `scripts/reset.js` and a new sync to refill stored emails. The server now runs `SenderRule.syncIndexes()` at start, which drops the old unique index on `fromDomain` (it would block a second sender rule now that rules are by `fromAddress`).
