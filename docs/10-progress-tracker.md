@@ -8,10 +8,10 @@ Tick a checkpoint only when its "done when" line is true, and add a line to the 
 
 ## Current status
 
-**Last completed:** CP-31a (CP-42 is complete and CP-40 and CP-41 await live verification)
-**Next:** Verify CP-40 and CP-41 with a disposable Google test account. Deploy on Render for CP-43, then finish the live privacy and phone checks for CP-44 and CP-45. The sorting approach is in [12-sorting-plan.md](12-sorting-plan.md). CP-01 (GitHub board and issues) is still open and does not block development.
+**Last completed:** CP-43
+**Next:** Verify CP-40 and CP-41 with a disposable Google test account, then finish the live privacy and phone checks for CP-44 and CP-45. The sorting approach is in [12-sorting-plan.md](12-sorting-plan.md). CP-01 (GitHub board and issues) is still open and does not block development.
 
-The nine-page React app uses the real server. The production build runs locally, and the Render deployment is pending.
+The nine-page React app is live on Render. Google sign-in and Gmail sync have been verified on the deployed site.
 
 ## Checkpoints
 
@@ -92,7 +92,7 @@ The nine-page React app uses the real server. The production build runs locally,
 ### Stage 9: deploy and trial (phase 9)
 
 - [x] **CP-42 Production build.** Express serves `client/dist` with a fallback to `index.html`, sets `trust proxy` and secure cookies in production. *Done when:* `npm run build` then starting the server serves the whole app on one address.
-- [ ] **CP-43 Render deploy.** Service set up, environment variables set, live callback URL added in Google Cloud. *Done when:* a test user signs in on the live site.
+- [x] **CP-43 Render deploy.** Service set up, environment variables set, live callback URL added in Google Cloud. *Done when:* a test user signs in on the live site.
 - [ ] **CP-44 Privacy pass.** Check scope, no tokens or email text in logs, every query filters by `userId`, `.env` not in git, delete verified. *Done when:* each item is ticked in the handoff note.
 - [ ] **CP-45 Phone pass.** Every page on a real phone, live. *Done when:* nothing overflows or is unreadable.
 - [ ] **CP-46 Trial.** Add classmates as test users, collect feedback, fix the top problems. *Done when:* a few classmates have used it and the main problems they hit are fixed.
@@ -132,6 +132,13 @@ Once the live callback works, add a few consenting classmates as Google OAuth te
 
 Newest first. One entry per finished checkpoint: the date, the checkpoint, what is left or surprising, and what the next person should check first.
 
+- 2026-12-11: CP-01 repository setup progressed. GitHub has all 53 checkpoint issues, 10 stage milestones and the four workflow labels. The available credential lacks the GitHub Projects scope. GitHub returned 403 for branch protection on the current private repository plan. The project board remains open.
+- 2026-12-11: CP-47 README links to the live app. A fresh GitHub clone of `ubaid` at `4fed01c` installed both packages, built the client and started Express against Atlas using local configuration. The app, health endpoint and signed-out check responded as expected. The final release commit, prototype removal and tag remain pending.
+- 2026-12-11: CP-45 checked the deployed React build in Chrome at 360 px and 390 px using sample API responses. All nine routes and the Settings confirmation fit. The real-phone check remains open.
+- 2026-12-11: CP-44 verified the live redirect requests read-only Gmail access, private endpoints return 401 when signed out, and auth and API responses use `no-store` and `no-referrer`. Confirmed Git ignores private configuration and local data. Reviewed 20 recent Render log rows and found no credential or OAuth callback-query patterns. Two sync samples logged 10.64 s at 233 MB and 1.95 s at 236 MB. Updated Mongoose locally to bring in the patched MongoDB driver. A production-mode startup against Atlas, HTTP checks and npm audit passed. The update still needs deployment, and disposable-account deletion remains open.
+- 2026-12-11: CP-40 and CP-41 still need a disposable Google account added to the OAuth test user list. Use that account to verify Atlas deletion, Google revocation, reconnect and skipped Gmail permission.
+- 2026-12-11: CP-43 done. Render redeployed successfully after the environment update. Verified `/api/health` returns 200 and `/auth/google` redirects to Google using the live HTTPS callback. The project owner reported registering the callback in Google Cloud. The tester's screenshot showed a signed-in dashboard at the Render URL and a recent Gmail sync. See the CP-44 note for Render sync measurements.
+- 2026-12-10: CP-43 Render began serving commit `4fed01c` from `ubaid` at https://opportune-b858.onrender.com. The home page and `/api/health` returned 200. Google sign-in still used the localhost callback at that point.
 - 2026-12-03: CP-43 Blueprint passed validation against Render's published schema. Confirmed the free plan, health path and credential placeholders. The architecture guide now records the deployment and OAuth checks. CP-43 stays open until a test user signs in on Render.
 - 2026-12-03: CP-45 local recheck passed. Checked all nine routes and the Settings confirmation at 360 px and 390 px in Chrome, with synthetic API responses. The Sync failure state, a long link and a long CV filename were included. Follow the phone checklist on the deployed site before ticking CP-45.
 - 2026-12-03: CP-46 trial steps are in the tracker. The trial still needs the live app, participants and feedback. Record issues without account details or inbox contents.

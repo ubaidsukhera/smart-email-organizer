@@ -8,7 +8,9 @@ Built with the MERN stack: MongoDB, Express, React (Vite) and Node.js. Free tier
 
 ## Status
 
-In development. The clickable prototype is in `frontend-prototype/` (open `index.html`). The React app and the server are built checkpoint by checkpoint; see [docs/10-progress-tracker.md](docs/10-progress-tracker.md) for what is done and what is next.
+Opportune is live on Render. Sign in with a Google account approved for the trial and grant read-only Gmail access to sync your opportunities. [Open Opportune](https://opportune-b858.onrender.com)
+
+See the [progress tracker](docs/10-progress-tracker.md) for release checks and trial progress.
 
 ## Run it locally
 
