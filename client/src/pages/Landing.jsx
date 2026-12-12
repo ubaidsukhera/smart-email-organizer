@@ -11,6 +11,7 @@ export function Landing() {
   const [failed, setFailed] = useState(false)
   const [params] = useSearchParams()
   const deleted = params.get('deleted') === '1'
+  const googleRevokeFailed = params.get('deleted') === 'google'
 
   useEffect(() => {
     document.title = 'Opportune · Never miss an opportunity'
@@ -36,6 +37,9 @@ export function Landing() {
 
   return (
     <div className="site">
+      {googleRevokeFailed && <p role="alert">
+        Your Opportune data was deleted. Remove Opportune from your <a href="https://myaccount.google.com/connections">Google account connections</a> to finish disconnecting it.
+      </p>}
       <header className="topbar">
         <Link className="wordmark" to="/">opportune</Link>
         <nav>

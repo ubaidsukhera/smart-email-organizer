@@ -55,8 +55,8 @@ async function run(user) {
       if (result.status === 'fulfilled') messages.push(result.value)
       else if (isTokenExpired(result.reason)) throw result.reason // every later fetch would fail too
       else {
-        failed++ // skip this one; log only the code and message, never the email
-        console.error('[sync/message]', result.reason?.code, result.reason?.message)
+        failed++
+        console.error('[sync/message]', result.reason?.name, result.reason?.code)
       }
     }
     // only the short snippet is kept; the full text is dropped when this loop moves on
@@ -74,7 +74,8 @@ async function run(user) {
     const sorted = emails.map((email, k) => {
       // the model was trained on the first 200 characters of the body, so it sorts on those, not on the stored snippet
       const withType = { ...email, ...sortEmail({ ...email, snippet: snippetOf(messages[k].text) }, senderRules) }
-      return { ...withType, ...extract(withType, messages[k].text, messages[k].links) }
+      const { text, links } = messages[k]
+      return { ...withType, ...extract(withType, text, links, splitForward(text).message) }
     })
     await Opportunity.insertMany(sorted)
     stored += sorted.length

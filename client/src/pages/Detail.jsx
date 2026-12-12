@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { getCv, getOpportunity, getOpportunityEmail, updateOpportunity } from '../api.js'
 import { Due } from '../components/Due.jsx'
@@ -15,16 +15,32 @@ const Linked = ({ text }) =>
 
 export function Detail() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const [opp, setOpp] = useState(undefined)
   const [mySkills, setMySkills] = useState([])
   const [email, setEmail] = useState(undefined) // the full email, read from Gmail; null if that failed
   const [showNote, setShowNote] = useState(false)
 
   useEffect(() => {
-    getOpportunity(id).then(setOpp).catch(() => setOpp(null))
-    getCv().then(cv => setMySkills(cv.skills)).catch(() => setMySkills([]))
-    getOpportunityEmail(id).then(setEmail).catch(() => setEmail(null))
-  }, [id])
+    let stale = false
+    setOpp(undefined)
+    setEmail(undefined)
+    setShowNote(false)
+    getOpportunity(id).then(result => {
+      if (!stale) setOpp(result)
+    }).catch(() => { if (!stale) setOpp(null) })
+    getCv().then(cv => {
+      if (!stale) setMySkills(cv.skills)
+    }).catch(() => { if (!stale) setMySkills([]) })
+    getOpportunityEmail(id).then(result => {
+      if (!stale) setEmail(result)
+    }).catch(err => {
+      if (stale) return
+      if (err.status === 401 && err.message === 'Google sign-in expired') navigate('/connect?error=expired', { replace: true })
+      else setEmail(null)
+    })
+    return () => { stale = true }
+  }, [id, navigate])
 
   useEffect(() => {
     if (opp) document.title = `${opp.subject} · Opportune`
@@ -36,8 +52,7 @@ export function Detail() {
       const saved = await updateOpportunity(id, changes)
       setOpp(saved)
       toast(typeof message === 'function' ? message(saved) : message)
-    } catch (err) {
-      console.error('[detail/save]', err)
+    } catch {
       toast('Could not save that change. Try again.')
     }
   }
@@ -53,6 +68,7 @@ export function Detail() {
 
   const got = opp.skills.filter(s => mySkills.includes(s))
   const missing = opp.skills.filter(s => !mySkills.includes(s))
+  const requirements = opp.requirements?.length ? opp.requirements : email?.requirements ?? []
 
   return (
     <Shell page="dashboard">
@@ -75,6 +91,10 @@ export function Detail() {
               <button className="btn" onClick={() => save({ category: opp.category }, 'Thanks, confirmed')}>Yes, that is right</button>
             </div>
           )}
+          {requirements.length > 0 && <div className="box">
+            <h2>Requirements from the email</h2>
+            <ul className="mail flush">{requirements.map((line, index) => <li key={index}>{line}</li>)}</ul>
+          </div>}
           <div className="box">
             <h2>The email</h2>
             {email?.note && (
@@ -91,7 +111,7 @@ export function Detail() {
                 ? 'Loading the full email…'
                 : email === null
                   ? 'Could not read the full email from Gmail, so this is the short snippet we keep.'
-                  : 'Read from Gmail just now. Opportune keeps only a short snippet.'}
+                  : 'Read from Gmail just now. Opportune keeps a short snippet and extracted details.'}
             </p>
           </div>
           <div className="box">

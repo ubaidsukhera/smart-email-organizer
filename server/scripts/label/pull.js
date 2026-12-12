@@ -65,7 +65,7 @@ async function fetchAll(ids) {
         throw result.reason
       } else {
         failed.push(batch[k])
-        console.error('[pull]', result.reason?.code, result.reason?.message)
+        console.error('[pull]', result.reason?.name, result.reason?.code)
       }
     })
     writeFileSync(file, JSON.stringify(mails)) // saved after every batch, so a stop loses nothing

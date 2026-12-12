@@ -4,7 +4,7 @@ try {
   const [{ embed }, classifier] = await Promise.all([import('./embed.js'), import('./classify.js')])
   model = { embed, ...classifier }
 } catch (err) {
-  console.warn('[sort] model files not loaded, using keyword rules only:', err.code || err.message)
+  console.warn('[sort] model files not loaded, using keyword rules only:', err.code)
 }
 
 const FALLBACK_RULES = {

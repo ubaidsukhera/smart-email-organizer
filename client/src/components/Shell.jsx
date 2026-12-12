@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { getMe } from '../api.js'
 import { ago } from '../dates.js'
-import { toast } from '../toast.js'
 
 const LINKS = [
   ['dashboard', 'Dashboard'],
@@ -21,7 +20,7 @@ export function Shell({ page, children }) {
   useEffect(() => {
     getMe()
       .then(user => (user ? setMe(user) : navigate('/', { replace: true })))
-      .catch(err => console.error('[shell/me]', err))
+      .catch(() => setMe(null))
   }, [navigate])
 
   return (
@@ -46,7 +45,7 @@ export function Shell({ page, children }) {
             <span className="muted">{me.lastSyncAt ? `Synced ${ago(me.lastSyncAt)}` : 'Not synced yet'}</span><br />
             <button
               className="btn ghost small top8"
-              onClick={() => toast('Checked your inbox. Nothing new since the last sync.')}
+              onClick={() => navigate('/sync')}
             >
               Refresh
             </button>

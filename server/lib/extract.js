@@ -1,5 +1,6 @@
 import * as chrono from 'chrono-node'
 
+import { requirementsOf } from './requirements.js'
 import { skillsIn } from './skills.js'
 
 // fields for an email sorted as an opportunity; the full text is read here and then dropped (see docs/12-sorting-plan.md)
@@ -34,7 +35,7 @@ export function organisationOf(from, domain) {
 export function applyLinkOf(links) {
   return (
     links.find(
-      link => /^https?:/i.test(link.url) && !SKIP_LINK.test(link.url) && !SKIP_LINK.test(link.label) &&
+      link => /^https?:\/\//i.test(link.url) && !SKIP_LINK.test(link.url) && !SKIP_LINK.test(link.label) &&
         (APPLY_CUE.test(link.label) || /forms\.gle|docs\.google\.com\/forms|apply/i.test(link.url)),
     )?.url ?? null
   )
@@ -64,13 +65,14 @@ export function howToApplyOf(text) {
   return words.length > 300 ? `${words.slice(0, 299)}…` : words
 }
 
-export function extract(email, text, links) {
+export function extract(email, text, links, originalMessage = text) {
   const opportunity = email.category !== 'other'
   return {
     organisation: organisationOf(email.from || '', email.fromDomain),
     deadline: opportunity ? findDeadline(`${email.subject}\n${text}`, email.receivedAt, email.category) : null,
     applyLink: opportunity ? applyLinkOf(links) : null,
     howToApply: opportunity ? howToApplyOf(text) : null,
+    requirements: opportunity ? requirementsOf(originalMessage) : [],
     skills: opportunity ? skillsIn(`${email.subject}\n${text}`) : [],
   }
 }

@@ -7,3 +7,4 @@ export const SYNC_TERMS =
 export const BATCH_SIZE = 10 // messages fetched at the same time, small to stay under Gmail rate limits
 export const MAX_MESSAGES = 1000
 export const SNIPPET_LENGTH = 200
+export const CV_MAX_BYTES = 2 * 1024 * 1024
