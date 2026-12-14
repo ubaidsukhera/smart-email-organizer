@@ -26,4 +26,4 @@ The architecture, API and roadmap are the current plan. They are a starting path
 
 ## Project status
 
-The clickable prototype is finished and lives in `frontend-prototype/`. It is plain HTML, CSS and JavaScript running on made-up data. The build is split into checkpoints in the progress tracker. The current position is at the top of the progress tracker.
+The React app is live on Render. The build is split into checkpoints in the progress tracker. The current position is at the top of the progress tracker.
