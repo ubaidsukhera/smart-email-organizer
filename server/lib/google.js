@@ -3,7 +3,8 @@ import { google } from 'googleapis'
 import { MAX_MESSAGES } from './constants.js'
 
 // gmail.readonly is the only Gmail scope; the other three only tell us who signed in
-const SCOPES = ['openid', 'email', 'profile', 'https://www.googleapis.com/auth/gmail.readonly']
+export const GMAIL_READONLY = 'https://www.googleapis.com/auth/gmail.readonly'
+const SCOPES = ['openid', 'email', 'profile', GMAIL_READONLY]
 
 const oauthClient = () =>
   new google.auth.OAuth2(
@@ -13,9 +14,9 @@ const oauthClient = () =>
   )
 
 // offline makes Google return a refresh token; consent forces it to again while developing
-export function signInUrl(state) {
+export function signInUrl(state, reconnect = false) {
   const options = { access_type: 'offline', scope: SCOPES, state }
-  if (process.env.NODE_ENV !== 'production') options.prompt = 'consent'
+  if (reconnect || process.env.NODE_ENV !== 'production') options.prompt = 'consent'
   return oauthClient().generateAuthUrl(options)
 }
 
@@ -33,9 +34,14 @@ export function gmailFor(refreshToken) {
   return google.gmail({ version: 'v1', auth: client })
 }
 
-// the error object can carry a token, so callers log only its code and message
-export const isTokenExpired = err =>
-  err?.response?.data?.error === 'invalid_grant' || err?.message?.includes('invalid_grant') || err?.code === 401
+export function isTokenExpired(err) {
+  const error = err?.response?.data?.error
+  const status = Number(err?.response?.status ?? err?.code)
+  return status === 401 || error === 'invalid_grant' || err?.message?.includes('invalid_grant') || (
+    status === 403 && (error?.errors?.some(({ reason }) => reason === 'insufficientPermissions') ||
+      error?.details?.some(({ reason }) => reason === 'ACCESS_TOKEN_SCOPE_INSUFFICIENT'))
+  )
+}
 
 export async function listMessageIds(gmail, query, max = MAX_MESSAGES) {
   const ids = []
@@ -88,7 +94,7 @@ function linksOf(payload) {
       links.push({ url: found[0], label: text.slice(Math.max(0, found.index - 80), found.index) })
     }
   }
-  return links.filter(link => /^(https?:\/\/|mailto:)/i.test(link.url))
+  return links.filter(link => /^https?:\/\//i.test(link.url))
 }
 
 // the whole email for reading on the detail page: fetched when it is opened, never stored

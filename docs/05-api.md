@@ -5,7 +5,7 @@ The draft contract between the React app and the Express server. Build both side
 ## General rules
 
 - All `/api` routes need a signed-in session. Without one they return `401 { "error": "Not signed in" }`.
-- Request and response bodies are JSON, except the CV upload.
+- Request and response bodies are JSON, except the CV upload. After authentication, malformed JSON returns `400`.
 - Errors return a status code and `{ "error": "Plain message" }`.
 - Dates are ISO strings, for example `"2026-11-15T00:00:00.000Z"`.
 - Every route only reads or changes the signed-in user's own data.
@@ -71,6 +71,7 @@ Query parameters, all optional:
 | `q` | search text, matched against subject, organisation and sender | none |
 | `sort` | `deadline`, `received` | `deadline` |
 | `status` | `none`, `saved`, `applied`, `interview`, `rejected` | all |
+| `tracked` | `1` returns tracked applications, including those whose deadlines passed | open opportunities |
 
 ```json
 {
@@ -109,6 +110,7 @@ The client works out closing soon (a deadline within 7 days) and the skills matc
   "deadline": "2026-11-12T00:00:00.000Z",
   "applyLink": "https://kohsar.example/apply",
   "howToApply": "Apply through the form on our careers page by 12 November.",
+  "requirements": ["Enrolled in an undergraduate programme", "Basic knowledge of SQL"],
   "gmailLink": "https://mail.google.com/mail/?authuser=student%40example.com#all/18c2f0a1b2c3d4e5",
   "snippet": "We are looking for a data analyst intern to join our team for eight weeks...",
   "skills": ["SQL", "Python", "Excel"],
@@ -116,17 +118,17 @@ The client works out closing soon (a deadline within 7 days) and the skills matc
 }
 ```
 
-`gmailLink` is not returned yet; it is added in CP-30. The detail response also includes `receivedAt`.
+The detail response also includes `receivedAt`. `requirements` contains up to four lines from explicit eligibility or requirement sections. It is empty when none were extracted.
 
 ### `GET /api/opportunities/:id/email`
 
 The whole email, read from Gmail when the detail page opens and never stored. Links keep their address as "words (address)". For a forwarded email, `note` is the forwarder's note and signature and `message` is the forwarded message.
 
 ```json
-{ "message": "Dear Students,\n\nAPIMatic is looking for ...", "note": "Dear All,\n\nPlease benefit.", "originalFrom": "Shazma Rubab <shazma.rubab@apimatic.io>" }
+{ "message": "Dear students,\n\nApplications are open ...", "note": "For anyone interested.", "originalFrom": "Careers Team <careers@example.com>", "requirements": [] }
 ```
 
-`401` if the Google sign-in has expired, `502` if Gmail could not be read (the page then shows the stored snippet).
+The email response can extract requirements for older opportunities without saving another copy. Returns `401` if the Google sign-in has expired or `502` if Gmail could not be read. The page shows the stored snippet if the full email could not be read.
 
 ### `PATCH /api/opportunities/:id`
 
@@ -144,7 +146,7 @@ Changing `category` saves a sender rule for that sender's full address, so later
 
 ### `GET /api/stand?month=2026-10`
 
-`month` is optional; without it the response covers all 6 months.
+`month` is optional and uses `YYYY-MM`. An invalid month returns `400`. Without it, the response covers the current calendar month and the previous five, which are always listed in `months` from oldest to newest. Month boundaries use the email's UTC receipt date.
 
 ```json
 {
@@ -152,17 +154,22 @@ Changing `category` saves a sender rule for that sender's full address, so later
   "skills": [
     { "name": "Python", "count": 31, "onCv": true },
     { "name": "SQL", "count": 24, "onCv": true },
-    { "name": "Figma", "count": 12, "onCv": false }
+    { "name": "React", "count": 12, "onCv": false },
+    { "name": "Git", "count": 5, "onCv": true }
   ],
-  "emails": 24,
-  "coverage": 0.62,
+  "emails": 42,
+  "coverage": 0.75,
   "gaps": [
-    { "name": "Figma", "count": 12, "resource": { "name": "Figma Learn", "url": "https://help.figma.com/hc/en-us/categories/360002051613" } }
+    { "name": "React", "count": 12, "resource": { "name": "Learn React", "url": "https://react.dev/learn" } }
   ]
 }
 ```
 
-`emails` is how many opportunity emails the counts are based on. `coverage` is the share of the top requested skills that appear on the CV. A gap's `resource` is `null` when we have no resource for that skill, and the page then suggests learning it through projects and societies. Without a CV, `onCv` is false everywhere and `coverage` is `null`.
+`emails` is how many opportunity emails in the period have at least one stored skill. Each email counts once per skill. `skills` lists up to ten skills by count, with alphabetical order for ties. The counts include opportunities whose deadlines have passed.
+
+`coverage` is the share of the listed skills found on the signed-in user's CV, matched by name regardless of case. `gaps` lists up to four of the most requested missing skills. Each skill in the shared list has one named free resource. An older skill without an entry can return `resource: null`, and the page then suggests learning it through projects and societies.
+
+Without a CV, `onCv` is false for every skill and the response has `coverage: null` and `gaps: []`. A period without requested skills also has `coverage: null` and `gaps: []`. An uploaded CV with no saved skills has `coverage: 0` when there are requested skills.
 
 ## CV
 
@@ -176,7 +183,9 @@ Returns `404` if no CV has been uploaded.
 
 ### `POST /api/cv`
 
-`multipart/form-data` with one field, `file`, a PDF up to 2 MB. The server reads the text, finds skills, stores them, and returns the same shape as `GET /api/cv`.
+`multipart/form-data` with one field, `file`, a PDF up to 2 MB. The server reads selectable text, finds skills using the shared list, and replaces the signed-in user's CV. It discards the PDF and returns the same shape as `GET /api/cv`. A valid PDF with no matching skills returns `skills: []`.
+
+Invalid, unreadable or oversized uploads return `400`. Cross-origin browser uploads return `403`.
 
 ### `PUT /api/cv/skills`
 
@@ -184,10 +193,14 @@ Returns `404` if no CV has been uploaded.
 { "skills": ["Python", "SQL", "React", "Git"] }
 ```
 
-Returns the updated CV.
+Replaces the signed-in user's saved skill list and returns the updated CV in the same shape as `GET /api/cv`. Names are trimmed, duplicates are ignored regardless of case, and recognised names use the spelling from the shared skill list. An empty array clears the list.
+
+An invalid list or a blank name returns `400`. Cross-origin browser edits return `403`. If the user has no uploaded CV, returns `404`.
 
 ## Account
 
 ### `DELETE /api/account`
 
-Deletes the user and everything linked to them, revokes the Google token, and ends the session. Returns `{ "ok": true }`.
+Deletes the signed-in user, their opportunities, CV, sender rules and all sessions. Revokes their Google refresh token and returns `{ "ok": true }` when complete. Cross-origin requests return `403`. Concurrent account changes return `409` so the user can retry after they finish.
+
+If Opportune data is deleted and Google revocation fails, returns `502` with `{ "error": "Your Opportune data was deleted, but Google access could not be revoked." }`. The client directs the user to Google account connections.

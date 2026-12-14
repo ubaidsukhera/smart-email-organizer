@@ -1,79 +1,88 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import { getStand } from '../api.js'
 import { Bars } from '../components/Bars.jsx'
 import { Shell } from '../components/Shell.jsx'
 
-const monthName = month => new Date(`${month}-01`).toLocaleDateString('en-GB', { month: 'short' })
+const monthName = month => new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })
 
 export function Stand() {
   const [month, setMonth] = useState('all')
-  const [data, setData] = useState(null)
-  const [failed, setFailed] = useState(false)
+  const [result, setResult] = useState(null)
 
   useEffect(() => {
     let stale = false
-    getStand(month === 'all' ? undefined : month)
-      .then(result => { if (!stale) setData(result) })
-      .catch(() => setFailed(true))
+    async function load() {
+      try {
+        const data = await getStand(month === 'all' ? undefined : month)
+        if (!stale) setResult({ month, data })
+      } catch {
+        if (!stale) setResult(previous => ({ month, data: previous?.data, failed: true }))
+      }
+    }
+    load()
     return () => { stale = true }
   }, [month])
 
-  if (failed || !data) {
-    return (
-      <Shell page="stand">
-        <p className="muted">{failed ? 'Could not load this page. Try refreshing.' : 'Loading…'}</p>
-      </Shell>
-    )
-  }
-
-  const onCv = data.skills.filter(s => s.onCv).length
+  const data = result?.data
+  const loading = result?.month !== month
+  const ready = !loading && !result.failed
+  const hasCoverage = data?.coverage != null
 
   return (
     <Shell page="stand">
       <div className="head">
         <div>
           <h1>Where you stand</h1>
-          <p className="muted">
-            From {data.emails} opportunity emails in your inbox
+          {ready && <p className="muted">
+            From {data.emails} opportunity {data.emails === 1 ? 'email' : 'emails'} in your inbox
             {month === 'all' ? ' over the last 6 months' : ` in ${monthName(month)}`}.
-          </p>
+          </p>}
         </div>
       </div>
-      <div className="seg">
+      {data && <div className="seg" aria-label="Filter by month" role="group">
         {['all', ...data.months].map(m => (
-          <button key={m} className={m === month ? 'on' : undefined} onClick={() => setMonth(m)}>
+          <button key={m} className={m === month ? 'on' : undefined} aria-pressed={m === month} onClick={() => setMonth(m)}>
             {m === 'all' ? 'All 6 months' : monthName(m)}
           </button>
         ))}
-      </div>
-      <p>
-        {data.skills.length > 0
-          ? <>Your CV covers <b>{onCv} of the {data.skills.length}</b> skills asked for most.</>
-          : 'No skills mentioned this month.'}
-      </p>
-      <div className="split wide">
+      </div>}
+      {loading && <p className="muted" role="status">Loading…</p>}
+      {!loading && result.failed && <p className="muted" role="alert">Could not load this page. Try refreshing.</p>}
+      {ready && hasCoverage && <p>
+        Your CV covers <b>{data.skills.filter(skill => skill.onCv).length} of the {data.skills.length}</b> skills asked for most.
+      </p>}
+      {ready && !hasCoverage && data.skills.length > 0 && <p>
+        <Link to="/profile">Upload a CV</Link> to compare it with these skills.
+      </p>}
+      {ready && <div className={hasCoverage ? 'split wide' : undefined}>
         <div className="box">
           <h2>Skills asked for most</h2>
-          <div>
-            <Bars rows={data.skills.map(s => ({ label: s.name, value: s.count, mine: s.onCv }))} />
-          </div>
-          <p className="legend"><i className="have" />on your CV <i className="miss" />not on your CV yet</p>
+          {data.skills.length ? (
+            <Bars rows={data.skills.map(({ name, count, onCv }) => ({
+              label: name,
+              value: count,
+              mine: onCv,
+              description: hasCoverage ? `${name}, ${onCv ? 'on your CV' : 'not on your CV yet'}` : undefined,
+            }))} />
+          ) : <p className="muted">No skills found in this period. Try another month or sync your inbox from the dashboard.</p>}
+          {hasCoverage && <p className="legend"><i className="have" />on your CV <i className="miss" />not on your CV yet</p>}
         </div>
-        <div className="box">
+        {hasCoverage && <div className="box">
           <h2>Worth working on</h2>
           <ul className="gaps">
             {data.gaps.length > 0 ? data.gaps.map(gap => (
               <li key={gap.name}>
-                <b>{gap.name}</b>, asked for in {gap.count} emails<br />
+                <b>{gap.name}</b>, asked for in {gap.count} {gap.count === 1 ? 'email' : 'emails'}<br />
                 {gap.resource
-                  ? <a href={gap.resource.url} target="_blank" rel="noopener">{gap.resource.name}</a>
+                  ? <a href={gap.resource.url} target="_blank" rel="noopener noreferrer">{gap.resource.name}</a>
                   : <span className="muted">Best learnt through projects and societies.</span>}
               </li>
             )) : <li className="muted">Your CV already has every skill in this list.</li>}
           </ul>
-        </div>
-      </div>
+        </div>}
+      </div>}
     </Shell>
   )
 }

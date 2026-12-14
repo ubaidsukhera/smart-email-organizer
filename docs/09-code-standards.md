@@ -86,7 +86,7 @@ Approved:
 - Client: `react`, `react-dom`, `react-router-dom`, `vite`, `@vitejs/plugin-react`
 - Server: `express`, `mongoose`, `express-session`, `connect-mongo`, `googleapis`, `chrono-node`, `pdf-parse`, `multer`
 
-`pdf-parse` 1.1.1 tries to read a test file when imported as an ES module. Import `pdf-parse/lib/pdf-parse.js` instead.
+CV parsing uses the `PDFParse` class from `pdf-parse` 2.x. Pass the uploaded bytes, disable evaluation and destroy the parser when finished.
 
 Anything else needs agreement from both of us, and this list is updated in the same commit. Use `node --env-file=.env` and `node --watch` instead of `dotenv` and `nodemon`.
 

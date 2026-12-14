@@ -19,6 +19,7 @@ const schema = new mongoose.Schema({
   organisation: { type: String, default: null },
   applyLink: { type: String, default: null },
   howToApply: { type: String, default: null }, // the email's own line about applying, at most 300 characters
+  requirements: { type: [String], default: [] },
   skills: { type: [String], default: [] },
   status: { type: String, enum: STATUSES, default: 'none' },
 })

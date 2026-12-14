@@ -19,18 +19,23 @@ const TABS = [
   ['foryou', 'For you'],
 ]
 
-const byDeadline = (a, b) => ((a.deadline || '9') < (b.deadline || '9') ? -1 : 1)
+const byReceived = (a, b) => (b.receivedAt || '').localeCompare(a.receivedAt || '')
+const byDeadline = (a, b) => (a.deadline || '9').localeCompare(b.deadline || '9') || byReceived(a, b)
 
 export function Dashboard() {
   const [items, setItems] = useState(null)
   const [mySkills, setMySkills] = useState([])
+  const [cvFailed, setCvFailed] = useState(false)
   const [failed, setFailed] = useState(false)
   const [tab, setTab] = useState('all')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState('deadline')
 
   useEffect(() => {
-    Promise.all([getOpportunities(), getCv().catch(() => ({ skills: [] }))])
+    Promise.all([getOpportunities(), getCv().catch(err => {
+      if (err.status !== 404) setCvFailed(true)
+      return { skills: [] }
+    })])
       .then(([data, cv]) => {
         setItems(data.items)
         setMySkills(cv.skills)
@@ -41,7 +46,7 @@ export function Dashboard() {
   if (failed || !items) {
     return (
       <Shell page="dashboard">
-        <p className="muted">{failed ? 'Could not load your opportunities. Try refreshing the page.' : 'Loading…'}</p>
+        <p className="muted" role={failed ? 'alert' : 'status'}>{failed ? 'Could not load your opportunities. Try refreshing the page.' : 'Loading…'}</p>
       </Shell>
     )
   }
@@ -52,10 +57,10 @@ export function Dashboard() {
   const inTab = (o, t) => t === 'all' || (t === 'foryou' ? fit(o) > 0 : t === 'maybe' ? o.needsReview : o.category === t)
 
   const q = query.trim().toLowerCase()
-  const list = open.filter(o => inTab(o, tab) && `${o.subject}${o.organisation}${o.skills}`.toLowerCase().includes(q))
+  const list = open.filter(o => inTab(o, tab) && [o.subject, o.organisation, ...o.skills].join(' ').toLowerCase().includes(q))
   if (tab === 'foryou') list.sort((a, b) => fit(b) - fit(a))
   else if (sort === 'deadline') list.sort(byDeadline)
-  else list.sort((a, b) => (a.receivedAt < b.receivedAt ? 1 : -1))
+  else list.sort(byReceived)
 
   const soon = open.filter(o => o.deadline && daysLeft(o.deadline) <= CLOSING_SOON_DAYS).sort(byDeadline)
   const week = o => Math.max(1, Math.ceil(daysLeft(o.deadline) / 7))
@@ -98,11 +103,12 @@ export function Dashboard() {
             </Fragment>
           ))}
           {soon.length > 3 && `, and ${soon.length - 3} more`}
+          {soon.length === 0 && 'No deadlines this week.'}
         </span>
       </p>
       <div className="tabs">
         {TABS.map(([key, label]) => (
-          <button key={key} className={key === tab ? 'on' : undefined} onClick={() => setTab(key)}>
+          <button key={key} className={key === tab ? 'on' : undefined} aria-pressed={key === tab} onClick={() => setTab(key)}>
             {label} <span className="muted">{open.filter(o => inTab(o, key)).length}</span>
           </button>
         ))}
@@ -111,7 +117,11 @@ export function Dashboard() {
         <div className="rows">
           {list.length > 0
             ? list.map(opp => <OppRow key={opp.id} opp={opp} mySkills={mySkills} />)
-            : <p className="muted empty">Nothing {q ? `matches "${query.trim()}"` : 'here yet'}.</p>}
+            : <p className="muted empty">
+              {tab === 'foryou' && cvFailed ? 'Could not load your CV skills. Try refreshing the page.'
+                : tab === 'foryou' && !mySkills.length ? <>Add skills to your <Link to="/profile">CV profile</Link> to find matches.</>
+                : <>Nothing {q ? `matches "${query.trim()}"` : 'here yet'}.</>}
+            </p>}
         </div>
         <div className="box">
           <h3>Deadlines ahead</h3>

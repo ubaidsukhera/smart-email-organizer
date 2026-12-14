@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { getOpportunities, updateOpportunity } from '../api.js'
+import { getTrackedOpportunities, updateOpportunity } from '../api.js'
 import { Shell } from '../components/Shell.jsx'
 import { STATUSES, STATUS_LABELS } from '../constants.js'
 import { toast } from '../toast.js'
@@ -9,20 +9,22 @@ import { toast } from '../toast.js'
 export function Tracker() {
   const [items, setItems] = useState(null)
   const [failed, setFailed] = useState(false)
+  const [moving, setMoving] = useState(false)
 
-  const load = () => getOpportunities().then(data => setItems(data.items)).catch(() => setFailed(true))
   useEffect(() => {
-    load()
+    getTrackedOpportunities().then(data => setItems(data.items)).catch(() => setFailed(true))
   }, [])
 
   async function move(id, status) {
+    setMoving(true)
     try {
-      await updateOpportunity(id, { status })
-      await load()
+      const updated = await updateOpportunity(id, { status })
+      setItems(previous => previous.map(opp => opp.id === id ? updated : opp))
       toast(status === 'none' ? 'Removed from your tracker' : `Moved to ${status}`)
-    } catch (err) {
-      console.error('[tracker/move]', err)
+    } catch {
       toast('Could not save that change. Try again.')
+    } finally {
+      setMoving(false)
     }
   }
 
@@ -50,6 +52,7 @@ export function Tracker() {
                       <p className="muted">{opp.organisation}</p>
                       <select
                         value={column}
+                        disabled={moving}
                         aria-label={`Status of ${opp.subject}`}
                         onChange={e => move(opp.id, e.target.value)}
                       >
