@@ -50,7 +50,6 @@ Build the production client from the repository root with `npm.cmd --prefix .\cl
 | `client/` | React app (Vite) |
 | `server/` | Express API, Mongoose models, Gmail and sorting code |
 | `docs/` | What we build and how: start with [docs/README.md](docs/README.md) |
-| `frontend-prototype/` | The finished HTML prototype, kept as a reference until the React port is checked |
 | `local/` | Real email data for testing. Ignored by git, never committed |
 
 ## Working on it

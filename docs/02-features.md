@@ -21,7 +21,7 @@ Must features make the app work at all. Should features are planned and expected
 
 ## Pages
 
-These come from the prototype in `frontend-prototype/` and keep the same names in React.
+These screens came from the prototype and keep the same names in React.
 
 | Page | Route | Purpose | Features |
 |---|---|---|---|

@@ -53,7 +53,6 @@ smart-email-organizer/
     .env.example          names of the variables, no values
   training/               Colab notebooks: sorting_comparison.ipynb (CP-26a) and export_model.ipynb (writes server/model/); no email data in them
   docs/                   these files
-  frontend-prototype/     the finished HTML prototype, kept as a reference until the port is done
 ```
 
 ## How the parts talk
