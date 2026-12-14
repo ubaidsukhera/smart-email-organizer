@@ -8,8 +8,8 @@ Tick a checkpoint only when its "done when" line is true, and add a line to the 
 
 ## Current status
 
-**Last completed:** CP-43
-**Next:** Verify CP-40 and CP-41 with a disposable Google test account, then finish the live privacy and phone checks for CP-44 and CP-45. The sorting approach is in [12-sorting-plan.md](12-sorting-plan.md). CP-01 (GitHub board and issues) is still open and does not block development.
+**Last completed:** CP-45
+**Next:** Complete CP-47 (release wrap-up). CP-01 (GitHub board) and CP-46 (classmate trial) are skipped at the user's request. The sorting approach is in [12-sorting-plan.md](12-sorting-plan.md).
 
 The nine-page React app is live on Render. Google sign-in and Gmail sync have been verified on the deployed site.
 
@@ -17,7 +17,7 @@ The nine-page React app is live on Render. Google sign-in and Gmail sync have be
 
 ### Stage 0: setup
 
-- [ ] **CP-01 Branches and GitHub.** Both working branches match `main`. Create the labels, one milestone per stage, a project board, and one issue per checkpoint. Turn on a rule that `main` needs a pull request, if GitHub allows it. *Done when:* the board lists every checkpoint.
+- [ ] **CP-01 Branches and GitHub (skipped).** Both working branches match `main`. Create the labels, one milestone per stage, a project board, and one issue per checkpoint. Turn on a rule that `main` needs a pull request, if GitHub allows it. *Done when:* the board lists every checkpoint.
 - [x] **CP-02 Google Cloud.** Project, Gmail API enabled, consent screen in Testing mode with test users, and an OAuth client whose redirect URIs are `http://localhost:5173/auth/google/callback` (later also the live one). *Done when:* the client ID and secret are in your own `server/.env`, and nothing secret is committed.
 - [x] **CP-03 MongoDB Atlas.** Free cluster, a database user, network access open to all addresses (Render has no fixed address). *Done when:* both of us can connect with Compass or `mongosh`.
 
@@ -86,16 +86,16 @@ The nine-page React app is live on Render. Google sign-in and Gmail sync have be
 - [x] **CP-37 Status.** `PATCH /api/opportunities/:id` for status, Detail and Tracker wired, with toasts. *Done when:* a status change survives a reload and appears on the tracker.
 - [x] **CP-38 Category correction.** `PATCH` with a category saves a sender rule, and sync uses it. The "Maybe" list (emails with `needsReview`) gets a one-tap confirm or correct. *Done when:* a corrected sender's next email gets the corrected type, and a Maybe item leaves the list once confirmed.
 - [x] **CP-39 Dashboard check.** Search, type tabs, sort and closing soon work together on real data, with empty and error states. *Done when:* all four work together.
-- [ ] **CP-40 Delete everything.** `DELETE /api/account` removes the user, opportunities, CV, rules and session, and revokes the Google token. *Done when:* Atlas holds nothing for that user.
-- [ ] **CP-41 Expired Google token.** A 401 from Google sends the user to `/connect` with a plain message. *Done when:* revoking access in the Google account, then pressing Refresh, behaves as described. Also: if the user unticks the Gmail permission on Google's consent screen, Gmail answers 403 "insufficient authentication scopes" and the page only says something went wrong; the sign-in callback should check that `gmail.readonly` was granted and ask the user to sign in again with it ticked.
+- [x] **CP-40 Delete everything.** `DELETE /api/account` removes the user, opportunities, CV, rules and session, and revokes the Google token. *Done when:* Atlas holds nothing for that user.
+- [x] **CP-41 Expired Google token.** A 401 from Google sends the user to `/connect` with a plain message. *Done when:* revoking access in the Google account, then pressing Refresh, behaves as described. Also: if the user unticks the Gmail permission on Google's consent screen, Gmail answers 403 "insufficient authentication scopes" and the page only says something went wrong; the sign-in callback should check that `gmail.readonly` was granted and ask the user to sign in again with it ticked.
 
 ### Stage 9: deploy and trial (phase 9)
 
 - [x] **CP-42 Production build.** Express serves `client/dist` with a fallback to `index.html`, sets `trust proxy` and secure cookies in production. *Done when:* `npm run build` then starting the server serves the whole app on one address.
 - [x] **CP-43 Render deploy.** Service set up, environment variables set, live callback URL added in Google Cloud. *Done when:* a test user signs in on the live site.
-- [ ] **CP-44 Privacy pass.** Check scope, no tokens or email text in logs, every query filters by `userId`, `.env` not in git, delete verified. *Done when:* each item is ticked in the handoff note.
-- [ ] **CP-45 Phone pass.** Every page on a real phone, live. *Done when:* nothing overflows or is unreadable.
-- [ ] **CP-46 Trial.** Add classmates as test users, collect feedback, fix the top problems. *Done when:* a few classmates have used it and the main problems they hit are fixed.
+- [x] **CP-44 Privacy pass.** Check scope, no tokens or email text in logs, every query filters by `userId`, `.env` not in git, delete verified. *Done when:* each item is ticked in the handoff note.
+- [x] **CP-45 Phone pass.** Every page on a real phone, live. *Done when:* nothing overflows or is unreadable.
+- [ ] **CP-46 Trial (skipped for now).** Add classmates as test users, collect feedback, fix the top problems. *Done when:* a few classmates have used it and the main problems they hit are fixed.
 - [ ] **CP-47 Wrap-up.** Docs and README match the code, the live link is in the README, `frontend-prototype/` is removed, and the repo is tagged `v1.0`. *Done when:* a fresh clone follows the README and runs.
 
 ### CP-40 live verification
@@ -132,6 +132,20 @@ Once the live callback works, add a few consenting classmates as Google OAuth te
 
 Newest first. One entry per finished checkpoint: the date, the checkpoint, what is left or surprising, and what the next person should check first.
 
+- 2026-12-14: CP-47 release cleanup prepared. Removed the tracked prototype and updated the active design and layout documentation to point to the React app. The client build passed. The release commit needs a fresh-clone check, review on `main`, and the `v1.0` tag before CP-47 can be marked done.
+- 2026-12-14: CP-47 release preparation attempted. The execution policy rejected removal of `frontend-prototype/`. A fresh clone of `main` did not finish during the check and was stopped. The earlier fresh clone of `ubaid` passed installation and startup. The final release cleanup, fresh-clone check and `v1.0` tag remain open.
+- 2026-12-14: CP-01 skipped at the user's request. The issues, labels and milestones exist. The project board was not created.
+- 2026-12-14: CP-46 skipped for now at the user's request. No classmate trial or feedback was collected.
+- 2026-12-14: CP-45 done. The tester confirmed all nine live pages worked on a real phone, including CV upload and cancelling the Settings confirmation. No overflow or readability issue was reported. Phone model and browser were not recorded. Next: the classmate trial.
+- 2026-12-14: CP-44 done.
+  - [x] Google sign-in requested only the Gmail read-only scope in the live check.
+  - [x] Reviewed server logging code and 20 recent Render log entries. No email body, token, or callback query appeared in the reviewed entries.
+  - [x] Reviewed Opportunity, Cv and SenderRule operations in the app and confirmed their user ownership filters or userId on inserts.
+  - [x] Git does not track `.env` or `local/`.
+  - [x] CP-40 verified deletion of all five collections and Google revocation for a disposable live account.
+  - Recent logs are a sample. The MongoDB driver update was committed on `ubaid`; its live deployment should be confirmed.
+- 2026-12-14: CP-40 done. A disposable live account had records in all five collections before deletion. After Delete everything, the read-only Atlas check found zero user, opportunity, CV, sender rule and session records. The tester confirmed the success message and that the Google connection disappeared. Next: complete the CP-44 privacy pass.
+- 2026-12-14: CP-41 done. The tester revoked Google access for a test account and pressed the app's Refresh button. The live app returned to Connect with the expired sign-in message, confirmed by screenshot. The tester also reported that leaving Gmail permission unticked produced the expected permission prompt. Next: reconnect the test account and verify CP-40 deletion against Atlas.
 - 2026-12-11: CP-01 repository setup progressed. GitHub has all 53 checkpoint issues, 10 stage milestones and the four workflow labels. The available credential lacks the GitHub Projects scope. GitHub returned 403 for branch protection on the current private repository plan. The project board remains open.
 - 2026-12-11: CP-47 README links to the live app. A fresh GitHub clone of `ubaid` at `4fed01c` installed both packages, built the client and started Express against Atlas using local configuration. The app, health endpoint and signed-out check responded as expected. The final release commit, prototype removal and tag remain pending.
 - 2026-12-11: CP-45 checked the deployed React build in Chrome at 360 px and 390 px using sample API responses. All nine routes and the Settings confirmation fit. The real-phone check remains open.

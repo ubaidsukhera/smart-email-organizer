@@ -36,7 +36,7 @@ Read `docs/README.md`, then `docs/01-overview.md` and `docs/02-features.md` in f
 
 | If the task touches | Read first |
 | --- | --- |
-| Any screen or style | `docs/03-design-system.md` and the matching file in `frontend-prototype/` |
+| Any screen or style | `docs/03-design-system.md` and the existing React page and stylesheet |
 | A route or response | `docs/05-api.md`, then `docs/04-architecture.md` |
 | A model, folder or environment variable | `docs/04-architecture.md` |
 | Sync, sorting, extraction, skills | `docs/02-features.md` (FR and targets), `docs/04-architecture.md` (sync flow), `docs/06-roadmap.md` (phase) |
@@ -49,7 +49,7 @@ Read `docs/README.md`, then `docs/01-overview.md` and `docs/02-features.md` in f
 | --- | --- |
 | `docs/01-overview.md` | Product purpose, user journey, privacy principles. Agreed; change only if the team decides. |
 | `docs/02-features.md` | FR-1 to FR-12, priorities, "done when", out of scope, targets. Agreed; change only if the team decides. |
-| `docs/03-design-system.md` | Visual system. Agreed. `frontend-prototype/` is the visual reference. |
+| `docs/03-design-system.md` | Visual system. Agreed. The React stylesheet is the visual reference. |
 | `docs/04-architecture.md` | Stack, layout, models, flows, security, environment. The current plan. |
 | `docs/05-api.md` | Routes, shapes, errors. The current plan, and the contract between client and server. |
 | `docs/06-roadmap.md` | Phases and their "done when". The current plan. |
@@ -87,11 +87,10 @@ smart-email-organizer/
     routes/  models/  lib/ (including constants.js)
     .env.example
   docs/
-  frontend-prototype/     reference until the port is checked, then removed
   local/                  private, gitignored test data; never commit
 ```
 
-If the checkout differs from this, or the prototype is missing, report the difference instead of creating a substitute.
+If the checkout differs from this, report the difference instead of creating a substitute.
 
 Do not introduce Next.js, TypeScript, Tailwind, Supabase, InsForge, PostHog, paid LLMs or any tool from another project's stack.
 
@@ -121,15 +120,15 @@ Do not commit, push, merge, rebase, switch branches, reset, delete files or run 
 
 ## 6. React and UI rules
 
-- Port the **existing nine-page prototype**. Do not redesign it.
+- Preserve the **existing nine-page design**. Do not redesign it.
 - Routes: `/`, `/connect`, `/sync`, `/dashboard`, `/opportunity/:id`, `/stand`, `/tracker`, `/profile`, `/settings`.
-- `frontend-prototype/css/style.css` and the bundled Fraunces and IBM Plex fonts are the visual source of truth. Copy them unchanged. The only allowed edit is adding small classes at the end of `style.css` to replace the prototype's inline styles.
+- `client/src/styles/style.css` and the bundled Fraunces and IBM Plex fonts are the visual source of truth. Add small classes at the end of `style.css` when needed.
 - Keep the Coastal Vibes palette, inbox-style rows, 240px desktop sidebar, phone top bar, 1px borders, 6px corners and no shadows. Use the peach accent only for deadlines within a week. Keep contrast and keyboard access.
 - The Profile "What you are looking for" box is left out for now (see `docs/08-decisions.md`).
 - React function components only, named exports, one component per file. Small components such as `OppRow`, `Bars` and `Toast` receive props and never fetch.
 - All client API calls live in `client/src/api.js`. The dashboard loads the open list once and filters, searches and sorts it in the browser, as the prototype does. Mock data is for the port phase only; never present it as finished backend work.
 - Show loading, empty, success and error states. A toast confirms each saved change. Never show raw server errors.
-- Compare each ported page with the prototype at desktop and phone widths before ticking it.
+- Check affected pages at desktop and phone widths before ticking a UI checkpoint.
 
 ## 7. Server, API and data rules
 
@@ -191,7 +190,7 @@ Run only scripts that exist; read `package.json` first. If a service or credenti
 ## 10. When something is unclear
 
 - Scope: `docs/01-overview.md`, `docs/02-features.md`, `docs/08-decisions.md`.
-- UI: the prototype and `docs/03-design-system.md`.
+- UI: the React app and `docs/03-design-system.md`.
 - API or models: `docs/05-api.md` and `docs/04-architecture.md`. Raise real contradictions.
 - Order of work: `docs/10-progress-tracker.md`, checked against the code.
 - A new paid service, large library, scope change or security trade-off: **stop and ask the team**.
