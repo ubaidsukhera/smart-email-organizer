@@ -47,7 +47,7 @@ for (const name of required) {
 try {
   await mongoose.connect(process.env.MONGODB_URI)
   console.log('[server] connected to MongoDB')
-  // sender rules moved from domain to full address (CP-38); this drops the old unique index on the domain
+  // sender rules use the full address now; this drops the old unique index on the domain
   await SenderRule.syncIndexes()
   await Cv.init()
 } catch (err) {
@@ -73,6 +73,7 @@ app.use(
 
 app.get('/api/health', (req, res) => res.json({ ok: true }))
 app.use('/auth', authRoutes)
+// every /api route below needs a signed-in user; a broken JSON body gets a plain 400
 app.use('/api', requireAuth, express.json(), (err, req, res, next) => {
   if (err.type && err.status >= 400 && err.status < 500) {
     return res.status(err.status).json({ error: 'Invalid JSON request' })
@@ -87,6 +88,7 @@ app.use('/api/cv', cvRoutes)
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }))
 app.use('/auth', (req, res) => res.status(404).json({ error: 'Not found' }))
 
+// in production one process serves the built client and the API
 if (production) {
   app.use(express.static(clientDist, { index: false }))
   app.get(/.*/, (req, res, next) => {

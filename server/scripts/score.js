@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 
-// local only: node scripts/score.js. Checks the sorter on the labelled mail in local/ (CP-27, CP-28, CP-28a).
+// local only: node scripts/score.js. Checks the sorter on the labelled mail in local/.
 const before = process.memoryUsage().rss
 const t0 = performance.now()
 const { pieceIds } = await import('../lib/embed.js')

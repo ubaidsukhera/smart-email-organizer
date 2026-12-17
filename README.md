@@ -54,4 +54,4 @@ Build the production client from the repository root with `npm.cmd --prefix .\cl
 
 ## Working on it
 
-Read [docs/11-workflow.md](docs/11-workflow.md) and [docs/09-code-standards.md](docs/09-code-standards.md) before your first change. Coding assistants follow [AGENTS.md](AGENTS.md).
+Read [docs/11-workflow.md](docs/11-workflow.md) and [docs/09-code-standards.md](docs/09-code-standards.md) before your first change.

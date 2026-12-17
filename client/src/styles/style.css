@@ -1,4 +1,4 @@
-/* fonts are bundled so the prototype works offline */
+/* fonts are bundled so the app works offline */
 @font-face { font-family: "Plex Sans"; src: url(../fonts/ibm-plex-sans-latin-400-normal.woff2); font-weight: 400; }
 @font-face { font-family: "Plex Sans"; src: url(../fonts/ibm-plex-sans-latin-500-normal.woff2); font-weight: 500; }
 @font-face { font-family: "Plex Sans"; src: url(../fonts/ibm-plex-sans-latin-600-normal.woff2); font-weight: 600; }
@@ -168,7 +168,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 32px; font-size: 13p
   .bar { grid-template-columns: 100px minmax(0, 1fr) 22px; }
 }
 
-/* classes that replace the prototype's inline styles */
+/* small shared classes */
 .top8 { margin-top: 8px; }
 #q { width: 260px; }
 .flush { margin: 0; }

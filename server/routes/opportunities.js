@@ -14,7 +14,7 @@ import { User } from '../models/User.js'
 
 export const opportunityRoutes = Router()
 
-// until organisation is extracted from the email (CP-30), the sender's domain stands in
+// organisation comes from extraction; the sender's domain is the fallback
 const toItem = o => ({
   id: String(o._id),
   subject: o.subject,
@@ -36,6 +36,7 @@ const toDetail = (o, email) => ({
   from: o.from,
   categorySource: o.categorySource,
   confidence: o.confidence,
+  // only a web address is ever sent as a link
   applyLink: /^https?:\/\//i.test(o.applyLink) ? o.applyLink : null,
   howToApply: o.howToApply,
   requirements: o.requirements ?? [],
@@ -71,6 +72,7 @@ opportunityRoutes.get('/:id', async (req, res) => {
   }
 })
 
+// drops the *bold* marks and long runs of blank lines left by the html
 const tidy = text => text.replace(/\*/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
 
 // the whole email, read from Gmail when the detail page opens; nothing of it is stored
