@@ -57,8 +57,20 @@ try {
 
 const app = express()
 if (production) app.set('trust proxy', 1) // Render sits in front of the app
+app.use((req, res, next) => {
+  // safe headers for every response, pages included
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Strict-Transport-Security': 'max-age=15552000'
+  })
+  next()
+})
 app.use(['/auth', '/api'], (req, res, next) => {
-  res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' })
+  res.set({
+    'Cache-Control': 'no-store',
+    'Referrer-Policy': 'no-referrer'
+  })
   next()
 })
 app.use(
