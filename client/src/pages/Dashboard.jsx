@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { getCv, getOpportunities } from '../api.js'
@@ -7,6 +7,7 @@ import { OppRow } from '../components/OppRow.jsx'
 import { Shell } from '../components/Shell.jsx'
 import { CLOSING_SOON_DAYS } from '../constants.js'
 import { daysLeft, fmt, today } from '../dates.js'
+import { cleanTitle } from '../text.js'
 
 const TABS = [
   ['all', 'All'],
@@ -93,19 +94,20 @@ export function Dashboard() {
           </select>
         </div>
       </div>
-      <p className="closing">
-        <b className="soon">Closing this week:</b>{' '}
-        <span>
-          {soon.slice(0, 3).map((o, i) => (
-            <Fragment key={o.id}>
-              {i > 0 && ', '}
-              <Link to={`/opportunity/${o.id}`}>{o.subject}</Link> <span className="mono soon">{fmt(o.deadline)}</span>
-            </Fragment>
-          ))}
-          {soon.length > 3 && `, and ${soon.length - 3} more`}
-          {soon.length === 0 && 'No deadlines this week.'}
-        </span>
-      </p>
+      <div className="closing">
+        <h2>Closing this week</h2>
+        {soon.length > 0 ? (
+          <ul>
+            {soon.slice(0, 3).map(o => (
+              <li key={o.id}>
+                <Link to={`/opportunity/${o.id}`}>{cleanTitle(o.subject)}</Link>
+                <span className="mono soon">{fmt(o.deadline)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="muted flush">No deadlines this week.</p>}
+        {soon.length > 3 && <p className="muted flush">and {soon.length - 3} more</p>}
+      </div>
       <div className="tabs">
         {TABS.map(([key, label]) => (
           <button key={key} className={key === tab ? 'on' : undefined} aria-pressed={key === tab} onClick={() => setTab(key)}>

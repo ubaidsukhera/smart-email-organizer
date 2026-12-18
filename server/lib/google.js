@@ -61,14 +61,32 @@ const partsOf = (part, type) =>
   [...(part.mimeType === type && part.body?.data ? [decode(part.body.data)] : []), ...(part.parts || []).flatMap(p => partsOf(p, type))]
 
 // block tags become blank lines, so each paragraph or list item stays separate ("How to apply: ...")
-const withoutTags = html =>
-  html.replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|tr|h\d)>/gi, '\n\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+// html entities (including the invisible ones newsletters pad with) become real characters
+const NAMED = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", shy: '', zwnj: '', zwj: '', ndash: '–', mdash: '—', hellip: '…', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', bull: '•', middot: '·', copy: '©' }
+const fromCode = (code, original) => (code > 0 && code < 0x110000 ? String.fromCodePoint(code) : original)
+const decoded = text => text
+  .replace(/&#x([0-9a-f]+);/gi, (all, hex) => fromCode(parseInt(hex, 16), all))
+  .replace(/&#(\d+);/g, (all, number) => fromCode(Number(number), all))
+  .replace(/&([a-z]+);/gi, (all, name) => NAMED[name.toLowerCase()] ?? all)
+  .replace(/[\u00ad\u034f\u180e\u200b-\u200f\u2060-\u2064\ufeff]/g, '') // invisible padding
+  .replace(/[\u00a0\u2000-\u200a\u202f\u205f\u3000]/g, ' ') // odd spaces
+
+export const withoutTags = html => decoded(
+  html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(head|style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<li\b[^>]*>/gi, '\n- ')
+    .replace(/<\/(p|div|li|tr|h\d)>/gi, '\n\n')
+    .replace(/<\/t[dh]>/gi, ' ')
+    .replace(/<[^>]+>/g, ' '),
+).replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n')
 
 // for reading: a link becomes "its words (its address)", so it is not lost when the tags go
 const showLinks = html =>
   html.replace(/<a\b[^>]*?href=["'](https?:[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (all, url, label) => {
     const words = withoutTags(label).trim()
-    const address = url.replace(/&amp;/g, '&')
+    const address = decoded(url)
     return !words || words === address ? ` ${address} ` : `${words} (${address})`
   })
 

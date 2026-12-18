@@ -3,18 +3,17 @@ import { Fragment } from 'react'
 // pieces of an email, found with one capture group each so split() puts the match at the odd places
 const WEB = /(https?:\/\/[^\s<>"')\]]+)/
 const MAIL = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/
-const CUE = /((?:deadline|apply (?:by|before)|last date(?: to apply)?|closing date|closes? on|due (?:by|on))[^.\n]{0,50})/i
-const BULLET = /^\s*(?:[-*•–]|\d+[.)])\s+/
+const CUE = /((?:deadline|(?:apply|submit(?:ted)?|register) (?:by|before)|last date(?: to apply)?|closing date|closes? on|due (?:by|on))[^.\n]{0,50})/i
+const BULLET = /^\s*(?:[-*•–]|\d+[.)]|[a-z][.)])\s+/
+const QUOTED = /^\s*>/
+const ATTRIBUTION = /^on .{5,90} wrote:$/i
 
-// long web addresses are shortened on screen; the link still goes to the full one
+// short addresses are shown as they are; long tracking links, which say nothing, show only the site
 function UrlLink({ url }) {
   const href = url.replace(/[.,;:!?]+$/, '')
   const shown = href.replace(/^https?:\/\/(www\.)?/, '')
-  return (
-    <a href={href} target="_blank" rel="noreferrer">
-      {shown.length > 48 ? `${shown.slice(0, 45)}…` : shown}
-    </a>
-  )
+  const host = shown.split('/')[0]
+  return <a href={href} target="_blank" rel="noreferrer">{shown.length > 40 ? `link on ${host}` : shown}</a>
 }
 
 // one line of text: links first, then email addresses, then deadline wording marked
@@ -35,6 +34,7 @@ function runsOf(text) {
     let last = null
     block.split('\n').forEach(line => {
       if (!line.trim()) return
+      if (!/[\p{L}\p{N}]/u.test(line)) return // a line of only symbols is layout, not text
       const type = BULLET.test(line) ? 'list' : 'text'
       if (last && last.type === type) {
         last.lines.push(line.replace(BULLET, '').trim())
@@ -47,14 +47,38 @@ function runsOf(text) {
   return runs
 }
 
+// lines starting with > are an earlier message; they are grouped and shown as a quote, one level at a time
+function partsOf(text) {
+  const parts = []
+  text.replace(/[\u00a0\u200b]/g, ' ').split('\n').forEach(line => {
+    const quoted = QUOTED.test(line)
+    const last = parts[parts.length - 1]
+    const clean = quoted ? line.replace(/^\s*> ?/, '') : line
+    if (last && last.quoted === quoted) last.lines.push(clean)
+    else parts.push({ quoted, lines: [clean] })
+  })
+  return parts
+}
+
 export function EmailBody({ text }) {
   return (
     <div className="mail">
+      {partsOf(text).map((part, n) => part.quoted
+        ? <blockquote key={n}><EmailBody text={part.lines.join('\n')} /></blockquote>
+        : <Runs key={n} text={part.lines.join('\n')} />)}
+    </div>
+  )
+}
+
+function Runs({ text }) {
+  return (
+    <>
       {runsOf(text).map((run, i) => {
         if (run.type === 'list') {
           return <ul key={i}>{run.lines.map((line, j) => <li key={j}><Inline text={line} /></li>)}</ul>
         }
         const [first] = run.lines
+        if (run.lines.length === 1 && ATTRIBUTION.test(first)) return <p key={i} className="muted attrib">{first}</p>
         if (run.lines.length === 1 && first.endsWith(':') && first.length < 70) {
           return <h3 key={i}>{first}</h3>
         }
@@ -68,6 +92,6 @@ export function EmailBody({ text }) {
           </p>
         )
       })}
-    </div>
+    </>
   )
 }

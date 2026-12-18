@@ -7,6 +7,7 @@ import { EmailBody } from '../components/EmailBody.jsx'
 import { Shell } from '../components/Shell.jsx'
 import { CATEGORIES, CATEGORY_LABELS, STATUS_LABELS } from '../constants.js'
 import { fmt } from '../dates.js'
+import { cleanTitle, shorten } from '../text.js'
 import { toast } from '../toast.js'
 
 export function Detail() {
@@ -62,6 +63,7 @@ export function Detail() {
     )
   }
 
+  const shown = email ? shorten(email.message) : { cut: false }
   const got = opp.skills.filter(s => mySkills.includes(s))
   const missing = opp.skills.filter(s => !mySkills.includes(s))
   const requirements = opp.requirements?.length ? opp.requirements : email?.requirements ?? []
@@ -72,13 +74,12 @@ export function Detail() {
       <div className="split">
         <div className="stack">
           <div>
-            <h1>{opp.subject}</h1>
+            <h1>{cleanTitle(opp.subject)}</h1>
             <p className="muted">{opp.organisation}</p>
             {opp.applyLink
               ? <a className="btn" href={opp.applyLink} target="_blank" rel="noreferrer">Apply on their site</a>
               : <a className="btn" href={opp.gmailLink} target="_blank" rel="noreferrer">Apply as the email says</a>}{' '}
-            {opp.applyLink && <a className="btn ghost" href={opp.gmailLink} target="_blank" rel="noreferrer">Open the original email</a>}
-            {opp.howToApply && <p className="muted">{opp.howToApply}</p>}
+            <a className="btn ghost" href={opp.gmailLink} target="_blank" rel="noreferrer">Open the original email</a>
           </div>
           {opp.needsReview && (
             <div className="box">
@@ -101,7 +102,12 @@ export function Detail() {
             )}
             {showNote && email?.note && <div className="quote"><EmailBody text={email.note} /></div>}
             {email?.originalFrom && <p className="muted mailfrom">From {email.originalFrom}</p>}
-            {email ? <EmailBody text={email.message} /> : <p className="quote">{opp.snippet}</p>}
+            {email ? <EmailBody text={shown.text} /> : <p className="quote">{opp.snippet}</p>}
+            {shown.cut && (
+              <p className="muted note top8">
+                This email is long, so only the start is shown. <a href={opp.gmailLink} target="_blank" rel="noreferrer">Open the original email</a> for the rest.
+              </p>
+            )}
             <p className="muted note">
               {email === undefined
                 ? 'Loading the full email…'

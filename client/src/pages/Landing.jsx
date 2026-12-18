@@ -52,6 +52,7 @@ export function Landing() {
         <Link className="btn" to="/connect">Continue with Google</Link>
         <p className="muted intro-note">Free for students. Read-only access.</p>
       </section>
+      <p className="muted note">Examples only. Your own list comes from your inbox.</p>
       <div className="rows preview" id="preview" aria-hidden="true" inert>
         {SAMPLE.map(opp => <OppRow key={opp.id} opp={opp} mySkills={SAMPLE_CV} />)}
       </div>

@@ -6,6 +6,7 @@ import { describe, it } from 'node:test'
 import { decrypt, encrypt } from '../lib/crypto.js'
 import { normalizeCvSkills } from '../lib/cv.js'
 import { applyLinkOf, findDeadline, organisationOf } from '../lib/extract.js'
+import { withoutTags } from '../lib/google.js'
 import { skillsIn } from '../lib/skills.js'
 import { sortEmail } from '../lib/sort.js'
 import { snippetOf, splitForward } from '../lib/sync.js'
@@ -137,5 +138,25 @@ describe('protecting the Google token (security)', () => {
     process.env.TOKEN_KEY = 'short'
     assert.throws(() => encrypt('x'), /TOKEN_KEY/)
     process.env.TOKEN_KEY = key
+  })
+})
+
+describe('reading an html email', () => {
+  it('turns entities into text and drops invisible padding', () => {
+    const html = '<p>Rs 15,&zwnj;000 &amp; more</p><div>&#8199;&#847;&shy;&#8199;&#847;&shy;</div><p>Apply by 5 Jan</p>'
+    const text = withoutTags(html)
+    assert.match(text, /Rs 15,000 & more/)
+    assert.doesNotMatch(text, /&#|&shy;|&zwnj;/)
+    assert.match(text, /Apply by 5 Jan/)
+  })
+
+  it('keeps list items on their own lines and table cells apart', () => {
+    const text = withoutTags('<ul><li>Python</li><li>SQL</li></ul><table><tr><td>Salary</td><td>Rs 20,000</td></tr></table>')
+    assert.match(text, /- Python\n+- SQL/)
+    assert.match(text, /Salary Rs 20,000/)
+  })
+
+  it('ignores comments, the head and styles', () => {
+    assert.equal(withoutTags('<head><title>x</title></head><!-- hidden --><style>p{}</style><p>Hello</p>').trim(), 'Hello')
   })
 })
