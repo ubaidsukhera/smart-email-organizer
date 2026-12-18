@@ -23,6 +23,8 @@ npm.cmd --prefix .\server ci
 npm.cmd --prefix .\client ci
 ```
 
+The app needs no database scripts or sample data. MongoDB creates its collections the first time the app saves something, and the app reads your own Gmail once you sign in.
+
 Copy `server/.env.example` to `server/.env` and fill in the values as described in [the architecture guide](docs/04-architecture.md). Open two PowerShell terminals in the repository root. Run the server in the first terminal.
 
 ```powershell
