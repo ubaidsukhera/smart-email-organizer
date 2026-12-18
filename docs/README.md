@@ -14,7 +14,6 @@ These files describe what Opportune is, what it should do, and the current plan 
 | [08-decisions.md](08-decisions.md) | Choices already made and why | You want to change something that seems odd |
 | [09-code-standards.md](09-code-standards.md) | How the code itself is written, with examples | Before writing or reviewing code |
 | [10-progress-tracker.md](10-progress-tracker.md) | The checkpoints, what is done and what is next | Start and end of every session |
-| [../AGENTS.md](../AGENTS.md) | Instructions for coding assistants: reading order, rules, handoff format | Before starting any task with an assistant |
 | [12-sorting-plan.md](12-sorting-plan.md) | How emails are sorted, why, the options we rejected, the targets, and the checkpoints | You are working on sorting or extraction |
 | [11-workflow.md](11-workflow.md) | How we take turns, hand work over and use GitHub | Before your first checkpoint |
 

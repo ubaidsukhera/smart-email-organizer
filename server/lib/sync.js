@@ -70,7 +70,7 @@ async function run(user) {
       snippet: snippetOf(splitForward(m.text).message.replace(/\*/g, '')), // the forwarded message, not the forwarder's note
       receivedAt: m.receivedAt,
     }))
-    // sort on the stored snippet (as trained), then extract the fields from the full text, which is not kept
+    // sort first, then extract the fields from the full text, which is not kept
     const sorted = emails.map((email, k) => {
       // the model was trained on the first 200 characters of the body, so it sorts on those, not on the stored snippet
       const withType = { ...email, ...sortEmail({ ...email, snippet: snippetOf(messages[k].text) }, senderRules) }
@@ -88,7 +88,7 @@ async function run(user) {
   if (!failed) set.lastSyncAt = new Date()
   await User.updateOne({ _id: user._id }, { $set: set })
   const total = await Opportunity.countDocuments({ userId: user._id })
-  // counts, time and memory only, never email text (CP-28a)
+  // counts, time and memory only, never email text
   const mb = Math.round(process.memoryUsage().rss / 1e6)
   console.log(`[sync] ${stored} stored, ${opportunities} opportunities, ${failed} failed, ${Date.now() - started} ms, ${mb} MB`)
   return { added: stored, failed, total, lastSyncAt: set.lastSyncAt ?? user.lastSyncAt ?? null }

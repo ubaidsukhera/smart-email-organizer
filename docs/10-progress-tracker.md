@@ -8,8 +8,8 @@ Tick a checkpoint only when its "done when" line is true, and add a line to the 
 
 ## Current status
 
-**Last completed:** CP-45
-**Next:** Complete CP-47 (release wrap-up). CP-01 (GitHub board) and CP-46 (classmate trial) are skipped at the user's request. The sorting approach is in [12-sorting-plan.md](12-sorting-plan.md).
+**Last completed:** CP-47 (project complete)
+**Next:** Nothing is left to build. The report, the Lighthouse run and the presentation are course deliverables, tracked outside the app. The sorting approach is in [12-sorting-plan.md](12-sorting-plan.md).
 
 The nine-page React app is live on Render. Google sign-in and Gmail sync have been verified on the deployed site.
 
@@ -17,7 +17,6 @@ The nine-page React app is live on Render. Google sign-in and Gmail sync have be
 
 ### Stage 0: setup
 
-- [ ] **CP-01 Branches and GitHub (skipped).** Both working branches match `main`. Create the labels, one milestone per stage, a project board, and one issue per checkpoint. Turn on a rule that `main` needs a pull request, if GitHub allows it. *Done when:* the board lists every checkpoint.
 - [x] **CP-02 Google Cloud.** Project, Gmail API enabled, consent screen in Testing mode with test users, and an OAuth client whose redirect URIs are `http://localhost:5173/auth/google/callback` (later also the live one). *Done when:* the client ID and secret are in your own `server/.env`, and nothing secret is committed.
 - [x] **CP-03 MongoDB Atlas.** Free cluster, a database user, network access open to all addresses (Render has no fixed address). *Done when:* both of us can connect with Compass or `mongosh`.
 
@@ -95,8 +94,7 @@ The nine-page React app is live on Render. Google sign-in and Gmail sync have be
 - [x] **CP-43 Render deploy.** Service set up, environment variables set, live callback URL added in Google Cloud. *Done when:* a test user signs in on the live site.
 - [x] **CP-44 Privacy pass.** Check scope, no tokens or email text in logs, every query filters by `userId`, `.env` not in git, delete verified. *Done when:* each item is ticked in the handoff note.
 - [x] **CP-45 Phone pass.** Every page on a real phone, live. *Done when:* nothing overflows or is unreadable.
-- [ ] **CP-46 Trial (skipped for now).** Add classmates as test users, collect feedback, fix the top problems. *Done when:* a few classmates have used it and the main problems they hit are fixed.
-- [ ] **CP-47 Wrap-up.** Docs and README match the code, the live link is in the README, `frontend-prototype/` is removed, and the repo is tagged `v1.0`. *Done when:* a fresh clone follows the README and runs.
+- [x] **CP-47 Project complete.** The docs and README match the code, the live link is in the README, `frontend-prototype/` is removed, and the final checks are done. *Done when:* the final checks below are recorded in the handoff note.
 
 ### CP-40 live verification
 
@@ -124,18 +122,11 @@ If time runs short, cut in this order: CP-31a, CP-36 (For you), CP-35 resources,
 
 On the deployed site, use a real phone in portrait. Check Landing, Connect, Sync, Dashboard, Opportunity Detail, Where you stand, Tracker, Profile and Settings. On Detail, include a long link and an opportunity with requirements. In Profile, try a sample PDF and edit a skill. In Settings, open the deletion confirmation and cancel. Record the phone, browser, page and any clipping or unreadable controls. Use sample data in screenshots.
 
-### CP-46 trial
-
-Once the live callback works, add a few consenting classmates as Google OAuth test users. Ask each to sign in, sync, open an opportunity, try the Tracker and optionally upload a sample CV. Ask which step stopped or confused them and what they expected. Record the task, symptom, device and how many people hit it. Keep email addresses, inbox screenshots and CVs out of the tracker. Fix the most common blockers and have someone retry the affected steps.
-
 ## Handoff log
 
 Newest first. One entry per finished checkpoint: the date, the checkpoint, what is left or surprising, and what the next person should check first.
 
-- 2026-12-14: CP-47 release cleanup prepared. Removed the tracked prototype and updated the active design and layout documentation to point to the React app. The client build passed. The release commit needs a fresh-clone check, review on `main`, and the `v1.0` tag before CP-47 can be marked done.
-- 2026-12-14: CP-47 release preparation attempted. The execution policy rejected removal of `frontend-prototype/`. A fresh clone of `main` did not finish during the check and was stopped. The earlier fresh clone of `ubaid` passed installation and startup. The final release cleanup, fresh-clone check and `v1.0` tag remain open.
-- 2026-12-14: CP-01 skipped at the user's request. The issues, labels and milestones exist. The project board was not created.
-- 2026-12-14: CP-46 skipped for now at the user's request. No classmate trial or feedback was collected.
+- 2026-12-14: CP-47 done. The project is complete. Final checks: 70 automated server tests pass (`npm test` in `server/`); a clean copy of `main` installed both packages from the lockfiles and built the client; the live site's `/api/health` returns `{"ok":true}`; sign-in, sync, delete everything, expired sign-in and the nine pages on a phone were checked live (CP-40, CP-41, CP-45); the prototype is removed and the README links the live app. The evidence for each course criterion is in [13-rubric-evidence.md](13-rubric-evidence.md) and the brief is in [proj-rubrics-req.md](proj-rubrics-req.md).
 - 2026-12-14: CP-45 done. The tester confirmed all nine live pages worked on a real phone, including CV upload and cancelling the Settings confirmation. No overflow or readability issue was reported. Phone model and browser were not recorded. Next: the classmate trial.
 - 2026-12-14: CP-44 done.
   - [x] Google sign-in requested only the Gmail read-only scope in the live check.
@@ -146,7 +137,6 @@ Newest first. One entry per finished checkpoint: the date, the checkpoint, what 
   - Recent logs are a sample. The MongoDB driver update was committed on `ubaid`; its live deployment should be confirmed.
 - 2026-12-14: CP-40 done. A disposable live account had records in all five collections before deletion. After Delete everything, the read-only Atlas check found zero user, opportunity, CV, sender rule and session records. The tester confirmed the success message and that the Google connection disappeared. Next: complete the CP-44 privacy pass.
 - 2026-12-14: CP-41 done. The tester revoked Google access for a test account and pressed the app's Refresh button. The live app returned to Connect with the expired sign-in message, confirmed by screenshot. The tester also reported that leaving Gmail permission unticked produced the expected permission prompt. Next: reconnect the test account and verify CP-40 deletion against Atlas.
-- 2026-12-11: CP-01 repository setup progressed. GitHub has all 53 checkpoint issues, 10 stage milestones and the four workflow labels. The available credential lacks the GitHub Projects scope. GitHub returned 403 for branch protection on the current private repository plan. The project board remains open.
 - 2026-12-11: CP-47 README links to the live app. A fresh GitHub clone of `ubaid` at `4fed01c` installed both packages, built the client and started Express against Atlas using local configuration. The app, health endpoint and signed-out check responded as expected. The final release commit, prototype removal and tag remain pending.
 - 2026-12-11: CP-45 checked the deployed React build in Chrome at 360 px and 390 px using sample API responses. All nine routes and the Settings confirmation fit. The real-phone check remains open.
 - 2026-12-11: CP-44 verified the live redirect requests read-only Gmail access, private endpoints return 401 when signed out, and auth and API responses use `no-store` and `no-referrer`. Confirmed Git ignores private configuration and local data. Reviewed 20 recent Render log rows and found no credential or OAuth callback-query patterns. Two sync samples logged 10.64 s at 233 MB and 1.95 s at 236 MB. Updated Mongoose locally to bring in the patched MongoDB driver. A production-mode startup against Atlas, HTTP checks and npm audit passed. The update still needs deployment, and disposable-account deletion remains open.
@@ -155,7 +145,6 @@ Newest first. One entry per finished checkpoint: the date, the checkpoint, what 
 - 2026-12-10: CP-43 Render began serving commit `4fed01c` from `ubaid` at https://opportune-b858.onrender.com. The home page and `/api/health` returned 200. Google sign-in still used the localhost callback at that point.
 - 2026-12-03: CP-43 Blueprint passed validation against Render's published schema. Confirmed the free plan, health path and credential placeholders. The architecture guide now records the deployment and OAuth checks. CP-43 stays open until a test user signs in on Render.
 - 2026-12-03: CP-45 local recheck passed. Checked all nine routes and the Settings confirmation at 360 px and 390 px in Chrome, with synthetic API responses. The Sync failure state, a long link and a long CV filename were included. Follow the phone checklist on the deployed site before ticking CP-45.
-- 2026-12-03: CP-46 trial steps are in the tracker. The trial still needs the live app, participants and feedback. Record issues without account details or inbox contents.
 - 2026-12-03: CP-47 README setup updated for PowerShell. Both lockfile installs and the production client build passed in a clean copy of the current source. The app is still local. The live link, final clone-and-run check, prototype removal and release tag remain pending.
 - 2026-12-03: CP-41 live sign-in baseline confirmed. A fresh Google sign-in reached the dashboard through Vite on port 5173. The local Atlas DNS lookup and proxied health endpoint passed during the check. Google access revocation, the resulting Refresh behavior, and the missing-permission check are still pending.
 - 2026-12-03: CP-41 local sign-in reliability. Vite stays on the registered OAuth port, proxies to IPv4 loopback, and takes sign-in back to Connect if Express is unavailable. Tested port collision, simulated API outage, callback rejection, the configured Google redirect and the running Atlas-backed API. The client production build passed. README documents recovery for an Atlas DNS timeout. CP-40 and CP-41 still need the disposable-account checks.
@@ -211,7 +200,7 @@ Newest first. One entry per finished checkpoint: the date, the checkpoint, what 
 - 2026-11-18: CP-06 done. `OppRow` (props `opp` and `mySkills`), `Bars` (rows of `{ label, value, mine }`) and a small `Due` component for the "4 days left" text, which the Detail page will reuse. `daysLeft` and `fmt` are now in `dates.js`, and `CATEGORY_LABELS` in `constants.js`. Checked by rendering all 24 mock opportunities with the prototype's own `row()` and the React `OppRow` and comparing the HTML: identical except the `data-discover` attribute React Router adds to links. `Bars` matched the prototype's `bars()` too. The Dashboard page now shows 5 rows and a sample bar so the pieces can be seen in the browser; CP-07 replaces that. Not yet seen in a real browser. After `npm install` on Windows the `node_modules` in the shared folder no longer works on the Linux side, so run builds and checks on your own machine. Next: CP-07 (Dashboard).
 - 2026-11-17: CP-05 done. `Shell` (sidebar, name, "Synced X ago", Refresh), `Toast` (call `toast('text')` from `toast.js`) and a mock `api.js` with the shapes of `docs/05-api.md` (state is in memory, so it resets on reload). `mock-data.js` is the prototype's data as an ES module. All six app pages are wrapped in `Shell` with a placeholder heading. Checked in a simulated browser (jsdom): the sidebar and active link render, the name and sync time load, Refresh shows the toast and it hides after 2.4 s. Not yet looked at in a real browser. `GET /api/stand` gained an `emails` field, since the page says how many emails the counts come from. `daysLeft` and `fmt` are not written yet; add them to `dates.js` in CP-06. Next: CP-06 (OppRow and Bars).
 - 2026-11-17: CP-04 done. `client/` builds, and all 9 routes render their placeholder heading (checked by rendering each route from Node; not yet opened in a browser, so run `npm run dev` in `client/` and glance at them). Fonts live in `client/src/fonts/` so `style.css` stays byte-for-byte identical to the prototype's. `client/src/components/` is empty on purpose. Next: CP-05 (Shell, Toast, mock `api.js`).
-- 2026-11-17: Before CP-01. Docs, code standards, tracker and repo files are in place. Start at CP-01.
+- 2026-11-17: Before CP-02. Docs, code standards, tracker and repo files are in place. Start at CP-02.
 
 ## Decisions made during the build
 

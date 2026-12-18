@@ -1,4 +1,4 @@
-/* fonts are bundled so the prototype works offline */
+/* fonts are bundled so the app works offline */
 @font-face { font-family: "Plex Sans"; src: url(../fonts/ibm-plex-sans-latin-400-normal.woff2); font-weight: 400; }
 @font-face { font-family: "Plex Sans"; src: url(../fonts/ibm-plex-sans-latin-500-normal.woff2); font-weight: 500; }
 @font-face { font-family: "Plex Sans"; src: url(../fonts/ibm-plex-sans-latin-600-normal.woff2); font-weight: 600; }
@@ -71,9 +71,15 @@ main { padding: 28px 32px 48px; max-width: 1100px; min-width: 0; }
 .modal .box { max-width: 400px; }
 
 /* dashboard */
-.closing { font-size: 14px; margin-bottom: 16px; }
-.closing a { color: var(--ink); text-decoration: none; }
-.closing a:hover { text-decoration: underline; }
+/* closing this week: one deadline per row, date on the right */
+.closing { font-size: 14px; margin-bottom: 16px; padding: 12px 16px; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--peach); border-radius: 8px; }
+.closing h2 { font-size: 15px; margin-bottom: 6px; }
+.closing ul { list-style: none; margin: 0; padding: 0; }
+.closing li { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border-top: 1px solid var(--line); }
+.closing li:first-child { border-top: 0; }
+.closing li a { color: var(--ink); text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.closing li a:hover { text-decoration: underline; }
+.closing li .mono { white-space: nowrap; }
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
 .tabs button { font: 500 14px var(--sans); color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 10px; cursor: pointer; white-space: nowrap; }
 .tabs button.on { color: var(--ink); border-bottom-color: var(--dusk); }
@@ -98,7 +104,20 @@ main { padding: 28px 32px 48px; max-width: 1100px; min-width: 0; }
 dl { display: grid; grid-template-columns: 88px 1fr; gap: 8px; margin: 0; font-size: 14px; }
 dt { color: var(--muted); } dd { margin: 0; }
 .quote { border-left: 2px solid var(--powder); padding-left: 12px; }
-.mail { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* the email body: real paragraphs, a readable line length, deadline wording marked */
+.mail { max-width: 68ch; overflow-wrap: anywhere; line-height: 1.7; }
+.mail p, .mail ul { margin: 0 0 14px; }
+.mail ul { padding-left: 22px; }
+.mail li { margin-bottom: 4px; }
+.mail blockquote { margin: 0 0 14px; padding-left: 14px; border-left: 2px solid var(--powder); color: var(--muted); font-size: 14px; }
+.mail blockquote .mail { max-width: none; }
+.mail .attrib { font-size: 13px; margin: 18px 0 8px; }
+.mail h3 { font-size: 15px; margin: 18px 0 6px; }
+.mail > :last-child { margin-bottom: 0; }
+.mail mark { background: #FBE3DA; color: var(--peach-text); padding: 0 3px; border-radius: 3px; }
+.mailfrom { padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.reqs { margin: 0; padding-left: 20px; }
+.reqs li { margin-bottom: 4px; }
 label.f { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .stack { display: grid; gap: 16px; }
 
@@ -168,7 +187,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 32px; font-size: 13p
   .bar { grid-template-columns: 100px minmax(0, 1fr) 22px; }
 }
 
-/* classes that replace the prototype's inline styles */
+/* small shared classes */
 .top8 { margin-top: 8px; }
 #q { width: 260px; }
 .flush { margin: 0; }
@@ -182,7 +201,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 32px; font-size: 13p
 .legend i.have { background: var(--dusk); }
 .legend i.miss { background: var(--powder); }
 .intro-note { margin-top: 12px; font-size: 14px; }
-.preview { margin-bottom: 48px; pointer-events: none; }
+.preview { margin-top: 8px; margin-bottom: 48px; pointer-events: none; }
 .stand-preview { max-width: 520px; }
 .connect-title { margin-top: 20px; }
 .access-facts { margin: 18px 0 22px; }

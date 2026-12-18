@@ -9,6 +9,7 @@ export function classify(vector) {
   const top = Math.max(...scores)
   const exps = scores.map(s => Math.exp(s - top)) // minus the top score keeps exp from overflowing
   const total = exps.reduce((a, b) => a + b)
+  // the top score became exp(0) = 1, so its position is the answer and 1 / total is its probability
   const best = exps.indexOf(1)
   return { category: model.classes[best], confidence: 1 / total }
 }

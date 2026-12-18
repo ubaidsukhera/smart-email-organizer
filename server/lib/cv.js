@@ -10,6 +10,7 @@ export function readCv(userId) {
   return Cv.findOne({ userId }, summaryFields).lean()
 }
 
+// trims names, drops repeats ignoring case, keeps a known skill's usual spelling; null if the list is not valid
 export function normalizeCvSkills(skills) {
   if (!Array.isArray(skills)) return null
   const names = new Map()

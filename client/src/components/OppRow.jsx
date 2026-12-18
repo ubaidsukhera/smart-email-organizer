@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom'
 
 import { CATEGORY_LABELS } from '../constants.js'
 import { Due } from './Due.jsx'
+import { cleanTitle } from '../text.js'
 
 // mySkills are the CV skills; the ones an opportunity asks for that you have are set in darker text
 export function OppRow({ opp, mySkills }) {
   return (
     <Link className="opp" to={`/opportunity/${opp.id}`}>
       <span>
-        <b>{opp.subject}</b><br />
+        <b>{cleanTitle(opp.subject)}</b><br />
         <span className="muted">{opp.organisation}</span>
       </span>
       <span className="right">

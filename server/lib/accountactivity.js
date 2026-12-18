@@ -1,5 +1,6 @@
 import { User } from '../models/User.js'
 
+// in this server process only: writes running per user, and users being deleted
 const writes = new Map()
 const deleting = new Set()
 
@@ -14,6 +15,7 @@ export function beginAccountWrite(userId) {
   }
 }
 
+// wraps a write route: 409 while the account is being deleted, 401 if the user no longer exists
 export function accountWrite(handler) {
   return async (req, res) => {
     const userId = req.session.userId

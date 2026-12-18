@@ -20,6 +20,7 @@ accountRoutes.get('/me', async (req, res) => {
   }
 })
 
+// deletes the account's data, then asks Google to revoke access; 502 if only the revoke failed
 accountRoutes.delete('/account', async (req, res) => {
   if (isCrossOrigin(req)) return res.status(403).json({ error: 'Delete your account from Opportune' })
   const userId = req.session.userId

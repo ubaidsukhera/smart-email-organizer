@@ -1,27 +1,29 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
-import { getCv, getOpportunities } from '../api.js'
 import { Bars } from '../components/Bars.jsx'
 import { OppRow } from '../components/OppRow.jsx'
 import { toast } from '../toast.js'
 
+// made-up examples for signed-out visitors; the real list needs a sign-in
+const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10)
+const SAMPLE = [
+  { id: 1, subject: 'Data Science Intern, Summer 2027', organisation: 'Northwind Analytics', category: 'internship', deadline: day(5), skills: ['Python', 'SQL', 'Pandas'] },
+  { id: 2, subject: 'Merit Scholarship for Undergraduates', organisation: 'Lakeview Foundation', category: 'scholarship', deadline: day(12), skills: [] },
+  { id: 3, subject: 'Junior Backend Developer', organisation: 'Brightpath Software', category: 'job', deadline: day(19), skills: ['Node.js', 'MongoDB', 'Git'] },
+  { id: 4, subject: 'Campus Hackathon Registration', organisation: 'Tech Society', category: 'event', deadline: day(26), skills: ['React'] },
+]
+const SAMPLE_CV = ['Python', 'SQL', 'Git']
+const SAMPLE_BARS = [['Python', 12], ['SQL', 9], ['React', 7], ['Docker', 5], ['Git', 4]]
+  .map(([label, value]) => ({ label, value, mine: SAMPLE_CV.includes(label) }))
+
 export function Landing() {
-  const [data, setData] = useState(null)
-  const [failed, setFailed] = useState(false)
   const [params] = useSearchParams()
   const deleted = params.get('deleted') === '1'
   const googleRevokeFailed = params.get('deleted') === 'google'
 
   useEffect(() => {
     document.title = 'Opportune · Never miss an opportunity'
-    let stale = false
-    Promise.all([getOpportunities(), getCv().catch(() => ({ skills: [] }))])
-      .then(([opportunities, cv]) => {
-        if (!stale) setData({ items: opportunities.items, skills: cv.skills })
-      })
-      .catch(() => { if (!stale) setFailed(true) })
-    return () => { stale = true }
   }, [])
 
   useEffect(() => {
@@ -29,11 +31,6 @@ export function Landing() {
     const timer = setTimeout(() => toast('Your connection and all your data have been deleted.'), 0)
     return () => clearTimeout(timer)
   }, [deleted])
-
-  const counts = {}
-  data?.items.forEach(opp => opp.skills.forEach(skill => { counts[skill] = (counts[skill] || 0) + 1 }))
-  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5)
-    .map(([label, value]) => ({ label, value, mine: data.skills.includes(label) }))
 
   return (
     <div className="site">
@@ -55,11 +52,9 @@ export function Landing() {
         <Link className="btn" to="/connect">Continue with Google</Link>
         <p className="muted intro-note">Free for students. Read-only access.</p>
       </section>
+      <p className="muted note">Examples only. Your own list comes from your inbox.</p>
       <div className="rows preview" id="preview" aria-hidden="true" inert>
-        {data ? [6, 3, 1, 5].map(id => data.items.find(opp => opp.id === id)).filter(Boolean)
-          .map(opp => <OppRow key={opp.id} opp={opp} mySkills={data.skills} />)
-          : <p className="muted empty">{failed ? 'Could not load the preview. Try refreshing.' : 'Loading…'}</p>}
-        {data && data.items.length === 0 && <p className="muted empty">No sample opportunities to show.</p>}
+        {SAMPLE.map(opp => <OppRow key={opp.id} opp={opp} mySkills={SAMPLE_CV} />)}
       </div>
       <section className="section" id="how">
         <h2>Filter your mail. Apply from one place.</h2>
@@ -73,7 +68,7 @@ export function Landing() {
         <h2>See where you stand</h2>
         <div>
           <p>Opportune counts the skills your opportunity emails ask for and compares them with your CV, so you can see what your field wants and what to learn next.</p>
-          <div id="standbars" className="stand-preview"><Bars rows={rows} /></div>
+          <div id="standbars" className="stand-preview"><Bars rows={SAMPLE_BARS} /></div>
           <p className="legend"><i className="have" />on your CV <i className="miss" />not on your CV yet</p>
         </div>
       </section>
