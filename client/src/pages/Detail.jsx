@@ -3,15 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { getCv, getOpportunity, getOpportunityEmail, updateOpportunity } from '../api.js'
 import { Due } from '../components/Due.jsx'
+import { EmailBody } from '../components/EmailBody.jsx'
 import { Shell } from '../components/Shell.jsx'
 import { CATEGORIES, CATEGORY_LABELS, STATUS_LABELS } from '../constants.js'
 import { fmt } from '../dates.js'
 import { toast } from '../toast.js'
-
-// web addresses in the email text become links; split with a capture group puts them at the odd places
-const WEB = /(https?:\/\/[^\s<>"')\]]+)/
-const Linked = ({ text }) =>
-  text.split(WEB).map((part, i) => (i % 2 ? <a key={i} href={part} target="_blank" rel="noreferrer">{part}</a> : part))
 
 export function Detail() {
   const { id } = useParams()
@@ -93,7 +89,7 @@ export function Detail() {
           )}
           {requirements.length > 0 && <div className="box">
             <h2>Requirements from the email</h2>
-            <ul className="mail flush">{requirements.map((line, index) => <li key={index}>{line}</li>)}</ul>
+            <ul className="reqs">{requirements.map((line, index) => <li key={index}>{line}</li>)}</ul>
           </div>}
           <div className="box">
             <h2>The email</h2>
@@ -103,9 +99,9 @@ export function Detail() {
                 <button className="btn ghost" onClick={() => setShowNote(!showNote)}>{showNote ? 'Hide their note' : 'Show their note'}</button>
               </p>
             )}
-            {showNote && email?.note && <p className="quote mail">{email.note}</p>}
-            {email?.originalFrom && <p className="muted">From {email.originalFrom}</p>}
-            {email ? <p className="mail"><Linked text={email.message} /></p> : <p className="quote">{opp.snippet}</p>}
+            {showNote && email?.note && <div className="quote"><EmailBody text={email.note} /></div>}
+            {email?.originalFrom && <p className="muted mailfrom">From {email.originalFrom}</p>}
+            {email ? <EmailBody text={email.message} /> : <p className="quote">{opp.snippet}</p>}
             <p className="muted note">
               {email === undefined
                 ? 'Loading the full email…'

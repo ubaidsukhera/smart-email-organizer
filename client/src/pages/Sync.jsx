@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { getMe, getSyncStatus, startSync } from '../api.js'
 
+const emails = n => `${n} ${n === 1 ? 'email' : 'emails'}`
+
 export function Sync() {
   const [email, setEmail] = useState(null)
   const [status, setStatus] = useState(null)
@@ -65,10 +67,10 @@ export function Sync() {
               {email ? `Connected to ${email}, read-only` : 'Connecting…'}
             </li>
             <li className={found !== null ? 'done' : undefined}>
-              {found !== null ? `${found} emails from the last 2 weeks might be opportunities` : 'Searching your inbox…'}
+              {found !== null ? `${emails(found)} from the last 2 weeks might be ${found === 1 ? 'an opportunity' : 'opportunities'}` : 'Searching your inbox…'}
             </li>
             <li className={result ? 'done' : undefined}>
-              {result ? `Saved ${result.added} new emails, ${result.total} in your list` : 'Reading and saving them…'}
+              {result ? `Saved ${result.added} new ${result.added === 1 ? 'email' : 'emails'}, ${result.total} in your list` : 'Reading and saving them…'}
             </li>
           </ul>
         )}
